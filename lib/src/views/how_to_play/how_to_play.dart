@@ -1,12 +1,12 @@
 import 'package:cluein_app/src/models/settings/game_settings.dart';
-import 'package:cluein_app/src/utils/widget_utils.dart';
+import 'package:cluein_app/src/utils/route_utils.dart';
 import 'package:cluein_app/src/views/how_to_play/views/conclusion.dart';
 import 'package:cluein_app/src/views/how_to_play/views/initial_game_setup.dart';
 import 'package:cluein_app/src/views/how_to_play/views/make_an_accusation.dart';
 import 'package:cluein_app/src/views/how_to_play/views/note_observations.dart';
 import 'package:cluein_app/src/views/how_to_play/views/roll_the_dice.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class HowToPlay extends StatefulWidget {
 
@@ -14,12 +14,10 @@ class HowToPlay extends StatefulWidget {
 
   final GameSettings gameSettings;
 
-  static Route<GameSettings> route(GameSettings gameSettings) => MaterialPageRoute(
-    settings: const RouteSettings(
-        name: routeName
-    ),
-    builder: (_) => HowToPlay(gameSettings: gameSettings),
-  );
+  static Route<GameSettings> route(GameSettings gameSettings) =>
+      RouteUtils.slideFromRight<GameSettings>(
+        HowToPlay(gameSettings: gameSettings),
+      );
 
   const HowToPlay({
     super.key,
@@ -37,7 +35,8 @@ class HowToPlayState extends State<HowToPlay> {
   static const int MAX_PAGES = 5;
 
   Widget? dynamicActionButtons;
-  Icon floatingActionButtonIcon = const Icon(Icons.navigate_next, color: Colors.white);
+  Icon floatingActionButtonIcon =
+      const Icon(Icons.arrow_forward_rounded, color: Colors.white);
   final PageController _pageController = PageController();
 
   @override
@@ -49,55 +48,47 @@ class HowToPlayState extends State<HowToPlay> {
 
   _singleFloatingActionButton() {
     return FloatingActionButton(
-        heroTag: "CreateNewMeetupViewbutton0",
-        onPressed: _onActionButtonPress,
-        backgroundColor: widget.gameSettings.primaryColorSetting,
-        child: floatingActionButtonIcon,
+      heroTag: 'HowToPlay_fab',
+      onPressed: _onActionButtonPress,
+      backgroundColor: widget.gameSettings.primaryColorSetting,
+      child: floatingActionButtonIcon,
     );
   }
 
   _dynamicFloatingActionButtons() {
-    return Visibility(
-      visible: true,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            margin: const EdgeInsets.fromLTRB(30, 0, 0, 0),
-            child: FloatingActionButton(
-                heroTag: "HowToPlayButton2",
-                onPressed: _onBackFloatingActionButtonPress,
-                backgroundColor: widget.gameSettings.primaryColorSetting,
-                child: const Icon(Icons.navigate_before, color: Colors.white)
-            ),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 24),
+          child: FloatingActionButton(
+            heroTag: 'HowToPlay_back',
+            onPressed: _onBackFloatingActionButtonPress,
+            backgroundColor: widget.gameSettings.primaryColorSetting,
+            child: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           ),
-          FloatingActionButton(
-              heroTag: "HowToPlayButton1",
-              onPressed: _onActionButtonPress,
-              backgroundColor: widget.gameSettings.primaryColorSetting,
-              child: floatingActionButtonIcon
-          )
-        ],
-      ),
+        ),
+        FloatingActionButton(
+          heroTag: 'HowToPlay_next',
+          onPressed: _onActionButtonPress,
+          backgroundColor: widget.gameSettings.primaryColorSetting,
+          child: floatingActionButtonIcon,
+        ),
+      ],
     );
   }
 
   _onlyBackFloatingAactionButton() {
-    return Visibility(
-      visible: true,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            margin: const EdgeInsets.fromLTRB(30, 0, 0, 0),
-            child: FloatingActionButton(
-                heroTag: "HowToPlayButton2",
-                onPressed: _onBackFloatingActionButtonPress,
-                backgroundColor: widget.gameSettings.primaryColorSetting,
-                child: const Icon(Icons.navigate_before, color: Colors.white)
-            ),
-          ),
-        ],
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 24),
+        child: FloatingActionButton(
+          heroTag: 'HowToPlay_backOnly',
+          onPressed: _onBackFloatingActionButtonPress,
+          backgroundColor: widget.gameSettings.primaryColorSetting,
+          child: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+        ),
       ),
     );
   }
@@ -139,15 +130,21 @@ class HowToPlayState extends State<HowToPlay> {
 
   @override
   Widget build(BuildContext context) {
+    final primary = widget.gameSettings.primaryColorSetting;
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F7FC),
       appBar: AppBar(
         title: Text(
-          "How To Play",
-          style: TextStyle(color: widget.gameSettings.primaryColorSetting),
+          'How To Play',
+          style: GoogleFonts.plusJakartaSans(
+            color: primary,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
         ),
-        iconTheme: IconThemeData(
-          color: widget.gameSettings.primaryColorSetting,
-        ),
+        iconTheme: IconThemeData(color: primary, size: 24),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
       body: _pageViews(),
       floatingActionButton: dynamicActionButtons,

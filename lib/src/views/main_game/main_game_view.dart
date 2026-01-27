@@ -9,6 +9,7 @@ import 'package:cluein_app/src/models/settings/game_settings.dart';
 import 'package:cluein_app/src/models/stack.dart';
 import 'package:cluein_app/src/utils/constant_utils.dart';
 import 'package:cluein_app/src/utils/keyboard_utils.dart';
+import 'package:cluein_app/src/utils/route_utils.dart';
 import 'package:cluein_app/src/utils/screen_utils.dart';
 import 'package:cluein_app/src/utils/snackbar_utils.dart';
 import 'package:cluein_app/src/utils/widget_utils.dart';
@@ -18,7 +19,9 @@ import 'package:cluein_app/src/views/main_game/bloc/main_game_state.dart';
 import 'package:cluein_app/src/views/main_game/views/markings_view.dart';
 import 'package:cluein_app/src/views/settings/settings_view.dart';
 import 'package:cluein_app/src/views/shared_components/ads/custom_markings_layout.dart';
+import 'package:cluein_app/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
@@ -49,23 +52,22 @@ class MainGameView extends StatefulWidget {
   static Route<bool> route({
     required GameDefinition gameDefinition,
     required GameSettings gameSettings,
-  }) => MaterialPageRoute(
-    settings: const RouteSettings(
-        name: routeName
-    ),
-    builder: (_) => MultiBlocProvider(
-      providers: [
-        BlocProvider<MainGameBloc>(
-            create: (context) => MainGameBloc(
+  }) =>
+      RouteUtils.slideFromRight<bool>(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<MainGameBloc>(
+              create: (context) => MainGameBloc(
                 sembast: RepositoryProvider.of<SembastRepository>(context),
-            )),
-      ],
-      child: MainGameView(
-        gameDefinition: gameDefinition,
-        gameSettings: gameSettings,
-      ),
-    ),
-  );
+              ),
+            ),
+          ],
+          child: MainGameView(
+            gameDefinition: gameDefinition,
+            gameSettings: gameSettings,
+          ),
+        ),
+      );
 
   @override
   State<StatefulWidget> createState() {
@@ -782,6 +784,7 @@ class MainGameViewState extends State<MainGameView> {
       _mainGameBloc.add(const GameOverEvent());
     }
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F7FC),
       appBar: AppBar(
         title: InkWell(
           onTap: () {
@@ -790,12 +793,19 @@ class MainGameViewState extends State<MainGameView> {
           child: Text(
             gameDefinitionState.gameName,
             key: gameNameTextKey,
-            style: TextStyle(color: primaryColorSettingState),
-          )
+            style: GoogleFonts.plusJakartaSans(
+              color: primaryColorSettingState,
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+            ),
+          ),
         ),
         iconTheme: IconThemeData(
           color: primaryColorSettingState,
+          size: 24,
         ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         actions: [
           // IconButton(
           //   icon: Icon(
@@ -1376,7 +1386,7 @@ class MainGameViewState extends State<MainGameView> {
     showDialog(context: context, builder: (context) {
       return Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15.0),
+            borderRadius: radiusLarge,
           ),
           child: SizedBox(
             height: ScreenUtils.getScreenHeight(context) / 3,
@@ -1445,7 +1455,7 @@ class MainGameViewState extends State<MainGameView> {
     showDialog(context: context, builder: (context) {
       return Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15.0),
+            borderRadius: radiusLarge,
           ),
           child: SizedBox(
             height: ScreenUtils.getScreenHeight(context) / 2.5,
@@ -2889,8 +2899,8 @@ class MainGameViewState extends State<MainGameView> {
     showDialog(context: context, builder: (context) {
       return Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15.0),
-        ),
+        borderRadius: radiusLarge,
+      ),
         child: Scaffold(
           appBar: AppBar(
             automaticallyImplyLeading: false,
@@ -3037,13 +3047,13 @@ class MainGameViewState extends State<MainGameView> {
     showDialog<bool>(context: context, builder: (context) {
       return Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15.0),
-        ),
+        borderRadius: radiusLarge,
+      ),
         child: StatefulBuilder(
           builder: (context, setState) {
             return Card(
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15.0),
+                  borderRadius: radiusLarge,
                   side: BorderSide(
                       color: primaryColorSettingState,
                       width: 1
@@ -3115,8 +3125,8 @@ class MainGameViewState extends State<MainGameView> {
     showDialog(context: context, builder: (context) {
       return Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15.0),
-        ),
+        borderRadius: radiusLarge,
+      ),
         child:  SizedBox(
           height: ScreenUtils.getScreenHeight(context) / 2,
           child: Scaffold(
@@ -3268,7 +3278,7 @@ class MainGameViewState extends State<MainGameView> {
       showDialog<bool>(context: context, builder: (context) {
         return Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15.0),
+            borderRadius: radiusLarge,
           ),
           child:  SizedBox(
             height: ScreenUtils.getScreenHeight(context) / 2,

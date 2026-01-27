@@ -1,11 +1,13 @@
 import 'package:cluein_app/src/utils/constant_utils.dart';
-import 'package:cluein_app/src/utils/widget_utils.dart';
+import 'package:cluein_app/src/utils/route_utils.dart';
+import 'package:cluein_app/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AboutPage extends StatefulWidget {
-  static const String routeName = "about";
-  
+  static const String routeName = 'about';
+
   final Color primaryAppColorSettingsValue;
 
   const AboutPage({
@@ -13,140 +15,162 @@ class AboutPage extends StatefulWidget {
     required this.primaryAppColorSettingsValue,
   });
 
-  static Route<bool> route(Color primaryAppColorSettingsValue) => MaterialPageRoute(
-    settings: const RouteSettings(
-        name: routeName
-    ),
-    builder: (_) => AboutPage(primaryAppColorSettingsValue: primaryAppColorSettingsValue),
-  );
+  static Route<bool> route(Color primaryAppColorSettingsValue) =>
+      RouteUtils.slideFromRight<bool>(
+        AboutPage(primaryAppColorSettingsValue: primaryAppColorSettingsValue),
+      );
 
   @override
-  State<StatefulWidget> createState() {
-    return AboutPageState();
-  }
-
+  State<AboutPage> createState() => AboutPageState();
 }
 
 class AboutPageState extends State<AboutPage> {
-
-  _appIcon() {
-    return Center(
-      child: CircleAvatar(
-        radius: 100,
-        child: Center(
-          child: Container(
-            width: 200,
-            height: 200,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              image: DecorationImage(
-                  image: AssetImage("assets/icon.png")
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  _creatorIcon() {
-    return GestureDetector(
-      onTap: () async {
-        var url = ConstantUtils.playStoreUrl;
-        if (await canLaunchUrl(Uri.parse(url))) {
-          await launchUrl(Uri.parse(url));
-        }
-        else {
-          throw "Could not launch $url";
-        }
-      },
-      child: Container(
-        height: 50,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          image: DecorationImage(
-              image: AssetImage(ConstantUtils.creatorIconPath),
-              fit: BoxFit.contain
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    final primary = widget.primaryAppColorSettingsValue;
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F7FC),
       appBar: AppBar(
-        title: Text('About', style: TextStyle(color: widget.primaryAppColorSettingsValue),),
-        iconTheme: IconThemeData(
-          color: widget.primaryAppColorSettingsValue,
+        title: Text(
+          'About',
+          style: GoogleFonts.plusJakartaSans(
+            color: primary,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
         ),
+        iconTheme: IconThemeData(color: primary, size: 24),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
       body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         children: [
-          WidgetUtils.spacer(20),
-          Center(
-            child: _appIcon(),
+          const SizedBox(height: 24),
+          _appIcon(primary),
+          const SizedBox(height: 24),
+          _bodyText('Designed and Created by Vidxyz'),
+          const SizedBox(height: 12),
+          _creatorIcon(),
+          const SizedBox(height: 24),
+          _bodyText('Developed using Flutter SDK for Android and iOS'),
+          const SizedBox(height: 20),
+          _link(
+            ConstantUtils.githubIssuesUrl,
+            'Feedback? Issues? Want to contribute? Click here for more',
+            primary,
           ),
-          WidgetUtils.spacer(10),
-          _addText("Designed and Created by Vidxyz"),
-          Center(
-            child: _creatorIcon(),
-          ),
-          WidgetUtils.spacer(10),
-          _addText("Developed using Flutter SDK for Android and iOS"),
-          // WidgetUtils.spacer(10),
-          // Container(
-          //   height: 50,
-          //   child: Row(
-          //     children: [
-          //       Expanded(child: Container()),
-          //       Expanded(child: _linkButtons(ConstantUtils.githubUrl, ConstantUtils.githubIconPath)),
-          //       // Expanded(child: _linkButtons(Utils.linkedInUrl, Utils.linkedInIconPath)),
-          //       Expanded(child: Container()),
-          //     ],
-          //   ),
-          // ),
-          // WidgetUtils.spacer(10),
-          _addTextLink(ConstantUtils.githubIssuesUrl, "Feedback? Issues? Want to contribute? Click here for more"),
+          const SizedBox(height: 24),
         ],
       ),
     );
   }
 
-  Widget _addText(String text) =>
-      Container(
-        margin: const EdgeInsets.only(top: 15, bottom: 15),
-        child: Center(
-          child: Text(
-            text,
-            style: const TextStyle(
-                fontSize: 15
+  Widget _appIcon(Color primary) {
+    return Center(
+      child: Container(
+        width: 100,
+        height: 100,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: primary.withOpacity(0.15),
+              blurRadius: 20,
+              offset: const Offset(0, 6),
             ),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipOval(
+          child: Image.asset(
+            'assets/icon.png',
+            fit: BoxFit.cover,
           ),
         ),
-      );
+      ),
+    );
+  }
 
-  Widget _addTextLink(String url, String displayText) =>
-      InkWell(
+  Widget _creatorIcon() {
+    return Center(
+      child: GestureDetector(
         onTap: () async {
-          if (await canLaunchUrl(Uri.parse(url))) {
-            await launchUrl(Uri.parse(url));
-          }
-          else {
-            throw "Could not launch $url";
+          final uri = Uri.parse(ConstantUtils.playStoreUrl);
+          if (await canLaunchUrl(uri)) {
+            await launchUrl(uri);
+          } else {
+            throw 'Could not launch $uri';
           }
         },
         child: Container(
-          margin: const EdgeInsets.only(top: 10, bottom: 10),
-          child: Center(
-            child: Text(
-              displayText,
-              style: TextStyle(
-                  color: widget.primaryAppColorSettingsValue
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFFEEEEF0), width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
               ),
+            ],
+          ),
+          child: ClipOval(
+            child: Image.asset(
+              ConstantUtils.creatorIconPath,
+              fit: BoxFit.cover,
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
+
+  Widget _bodyText(String text) {
+    return Center(
+      child: Text(
+        text,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+          color: ColorConstants.textDarkPrimary,
+        ),
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+
+  Widget _link(String url, String label, Color primary) {
+    return InkWell(
+      onTap: () async {
+        final uri = Uri.parse(url);
+        if (await canLaunchUrl(uri)) {
+          await launchUrl(uri);
+        } else {
+          throw 'Could not launch $uri';
+        }
+      },
+      borderRadius: radius,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        child: Center(
+          child: Text(
+            label,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: primary,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  }
 }

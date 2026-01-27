@@ -1,6 +1,7 @@
 import 'package:cluein_app/src/infrastructure/repo/sembast_repository.dart';
 import 'package:cluein_app/src/models/settings/game_settings.dart';
 import 'package:cluein_app/src/utils/constant_utils.dart';
+import 'package:cluein_app/src/utils/route_utils.dart';
 import 'package:cluein_app/src/utils/snackbar_utils.dart';
 import 'package:cluein_app/src/utils/widget_utils.dart';
 import 'package:cluein_app/src/views/create_new_game/bloc/create_new_game_bloc.dart';
@@ -12,6 +13,7 @@ import 'package:cluein_app/src/views/create_new_game/views/add_public_info_cards
 import 'package:cluein_app/src/views/main_game/main_game_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 GlobalKey userPromptTextKey = GlobalKey();
 
@@ -27,25 +29,23 @@ class CreateNewGameView extends StatefulWidget {
     required this.numberOfPreviouslySavedGames,
   });
 
-  static Route route(GameSettings gameSettings, int numberOfPreviouslySavedGames) {
-    return MaterialPageRoute<void>(
-        settings: const RouteSettings(
-            name: routeName
+  static Route route(
+      GameSettings gameSettings, int numberOfPreviouslySavedGames) {
+    return RouteUtils.slideFromRight<void>(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<CreateNewGameBloc>(
+            create: (context) => CreateNewGameBloc(
+              sembast: RepositoryProvider.of<SembastRepository>(context),
+            ),
+          ),
+        ],
+        child: CreateNewGameView(
+          gameSettings: gameSettings,
+          numberOfPreviouslySavedGames: numberOfPreviouslySavedGames,
         ),
-        builder: (_) =>
-            MultiBlocProvider(
-              providers: [
-                BlocProvider<CreateNewGameBloc>(
-                    create: (context) => CreateNewGameBloc(
-                      sembast: RepositoryProvider.of<SembastRepository>(context)
-                    )
-                ),
-              ],
-              child: CreateNewGameView(
-                gameSettings: gameSettings,
-                numberOfPreviouslySavedGames: numberOfPreviouslySavedGames,
-              ),
-            ));
+      ),
+    );
   }
 
 
@@ -59,7 +59,8 @@ class CreateNewGameView extends StatefulWidget {
 // Follow similar model to create new meetup/create new user flow
 class CreateNewGameViewState extends State<CreateNewGameView> {
 
-  Icon floatingActionButtonIcon = const Icon(Icons.navigate_next, color: Colors.white);
+  Icon floatingActionButtonIcon =
+      const Icon(Icons.arrow_forward_rounded, color: Colors.white);
   final PageController _pageController = PageController();
 
   Widget? dynamicActionButtons;
@@ -84,16 +85,22 @@ class CreateNewGameViewState extends State<CreateNewGameView> {
 
   @override
   Widget build(BuildContext context) {
+    final primary = widget.gameSettings.primaryColorSetting;
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F7FC),
       appBar: AppBar(
         title: Text(
           'New Game',
           key: userPromptTextKey,
-          style: TextStyle(color: widget.gameSettings.primaryColorSetting),
+          style: GoogleFonts.plusJakartaSans(
+            color: primary,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
         ),
-        iconTheme: IconThemeData(
-          color: widget.gameSettings.primaryColorSetting,
-        ),
+        iconTheme: IconThemeData(color: primary, size: 24),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
       body: BlocListener<CreateNewGameBloc, CreateNewGameState>(
         listener: (context, state) {
@@ -135,24 +142,26 @@ class CreateNewGameViewState extends State<CreateNewGameView> {
         final expectedPublicInfoCardCount = ConstantUtils.MAX_GAME_CARDS - (maxCards * currentState.totalPlayers) - ConstantUtils.MAX_CARD_UNKNOWN_BY_ALL;
         if (expectedPublicInfoCardCount == 0) {
           setState(() {
-            floatingActionButtonIcon = const Icon(Icons.check, color: Colors.white);
+            floatingActionButtonIcon =
+                const Icon(Icons.check_rounded, color: Colors.white);
           });
-        }
-        else {
+        } else {
           setState(() {
-            floatingActionButtonIcon = const Icon(Icons.navigate_next, color: Colors.white);
+            floatingActionButtonIcon = const Icon(
+                Icons.arrow_forward_rounded, color: Colors.white);
           });
         }
       }
     }
-    else if (pageNumber == 2) {
+    } else if (pageNumber == 2) {
       setState(() {
-        floatingActionButtonIcon = const Icon(Icons.check, color: Colors.white);
+        floatingActionButtonIcon =
+            const Icon(Icons.check_rounded, color: Colors.white);
       });
-    }
-    else {
+    } else {
       setState(() {
-        floatingActionButtonIcon = const Icon(Icons.navigate_next, color: Colors.white);
+        floatingActionButtonIcon = const Icon(
+            Icons.arrow_forward_rounded, color: Colors.white);
       });
     }
   }
@@ -172,67 +181,78 @@ class CreateNewGameViewState extends State<CreateNewGameView> {
 
   Widget _pageViews() {
     return BlocBuilder<CreateNewGameBloc, CreateNewGameState>(
-        builder: (context, state) {
-          if (state is NewGameDetailsModified) {
-            return PageView(
-              controller: _pageController,
-              onPageChanged: (pageNumber) {
-                _changeButtonIconIfNeeded(pageNumber);
-                _changeFloatingActionButtonsIfNeeded(pageNumber);
-              },
-              physics: const NeverScrollableScrollPhysics(),
-              children: WidgetUtils.skipNulls( [
-                AddBasicGameDetailsView(
-                    primaryAppColorFromSetting: widget.gameSettings.primaryColorSetting,
-                    numberOfPreviouslySavedGames: widget.numberOfPreviouslySavedGames,
+      builder: (context, state) {
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
+          child: state is NewGameDetailsModified
+              ? KeyedSubtree(
+                  key: const ValueKey('create-game-content'),
+                  child: PageView(
+                    controller: _pageController,
+                    onPageChanged: (pageNumber) {
+                      _changeButtonIconIfNeeded(pageNumber);
+                      _changeFloatingActionButtonsIfNeeded(pageNumber);
+                    },
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: WidgetUtils.skipNulls([
+                      AddBasicGameDetailsView(
+                        primaryAppColorFromSetting:
+                            widget.gameSettings.primaryColorSetting,
+                        numberOfPreviouslySavedGames:
+                            widget.numberOfPreviouslySavedGames,
+                      ),
+                      AddInitialCardsView(gameSettings: widget.gameSettings),
+                      !isPublicInfoCardCountZero(state)
+                          ? AddPublicInfoCardsView(
+                              maxCardsPublicInfo:
+                                  getPublicInfoCardCount(state),
+                              gameSettings: widget.gameSettings,
+                            )
+                          : null,
+                    ]),
+                  ),
+                )
+              : KeyedSubtree(
+                  key: const ValueKey('create-game-loading'),
+                  child: WidgetUtils.progressIndicator(
+                      widget.gameSettings.primaryColorSetting),
                 ),
-                AddInitialCardsView(gameSettings: widget.gameSettings),
-                !isPublicInfoCardCountZero(state) ?
-                  AddPublicInfoCardsView(
-                      maxCardsPublicInfo: getPublicInfoCardCount(state),
-                      gameSettings: widget.gameSettings
-                  ) : null,
-              ]),
-            );
-          }
-          else {
-            return WidgetUtils.progressIndicator(widget.gameSettings.primaryColorSetting);
-          }
-        });
+        );
+      },
+    );
   }
 
   _singleFloatingActionButton() {
     return FloatingActionButton(
-        heroTag: "CreateNewMeetupViewbutton0",
-        onPressed: _onActionButtonPress,
-        backgroundColor: widget.gameSettings.primaryColorSetting,
-        child: floatingActionButtonIcon
+      heroTag: 'CreateNewGame_fab',
+      onPressed: _onActionButtonPress,
+      backgroundColor: widget.gameSettings.primaryColorSetting,
+      child: floatingActionButtonIcon,
     );
   }
 
   _dynamicFloatingActionButtons() {
-    return Visibility(
-      visible: true,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            margin: const EdgeInsets.fromLTRB(30, 0, 0, 0),
-            child: FloatingActionButton(
-                heroTag: "CreateNewMeetupViewbutton1",
-                onPressed: _onBackFloatingActionButtonPress,
-                backgroundColor: widget.gameSettings.primaryColorSetting,
-                child: const Icon(Icons.navigate_before, color: Colors.white)
-            ),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 24),
+          child: FloatingActionButton(
+            heroTag: 'CreateNewGame_back',
+            onPressed: _onBackFloatingActionButtonPress,
+            backgroundColor: widget.gameSettings.primaryColorSetting,
+            child: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           ),
-          FloatingActionButton(
-              heroTag: "CreateNewMeetupViewbutton2",
-              onPressed: _onActionButtonPress,
-              backgroundColor: widget.gameSettings.primaryColorSetting,
-              child: floatingActionButtonIcon
-          )
-        ],
-      ),
+        ),
+        FloatingActionButton(
+          heroTag: 'CreateNewGame_next',
+          onPressed: _onActionButtonPress,
+          backgroundColor: widget.gameSettings.primaryColorSetting,
+          child: floatingActionButtonIcon,
+        ),
+      ],
     );
   }
 
