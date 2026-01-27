@@ -95,7 +95,6 @@ final ThemeData appTheme = ThemeData.light().copyWith(
     primaryColorDark: ConstantUtils.primaryAppColor,
     primaryColorLight: ConstantUtils.primaryAppColor,
     brightness: Brightness.light,
-    backgroundColor: ColorConstants.lightBackgroundColor,
 
     colorScheme: ThemeData.light().colorScheme.copyWith(
       primary: ConstantUtils.primaryAppColor,
@@ -199,7 +198,7 @@ final ThemeData appTheme = ThemeData.light().copyWith(
       ),
     ),
 
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: radius),
       color: Colors.white,
@@ -254,7 +253,7 @@ final ThemeData appTheme = ThemeData.light().copyWith(
         color: ColorConstants.textDarkSecondary,
       ),
     ),
-    dialogTheme: DialogTheme(
+    dialogTheme: DialogThemeData(
       shape: RoundedRectangleBorder(borderRadius: radiusLarge),
       elevation: 8,
       titleTextStyle: GoogleFonts.plusJakartaSans(
@@ -309,14 +308,13 @@ final ThemeData darkTheme = ThemeData.dark().copyWith(
   primaryColorDark: ColorConstants.primary700Teal,
   primaryColorLight: ColorConstants.primary300Teal,
   brightness: Brightness.dark,
-  backgroundColor: ColorConstants.darkBackgroundColor,
 
   colorScheme: ThemeData.dark().colorScheme.copyWith(
     primary: ColorConstants.primary500Teal,
-    primaryVariant: ColorConstants.primary400Red,
+    primaryContainer: ColorConstants.primary400Red,
 
     secondary: const Color(0xff03dac6),
-    secondaryVariant: const Color(0xff018786),
+    secondaryContainer: const Color(0xff018786),
 
     surface: Colors.white,
     background: ColorConstants.darkBackgroundColor,

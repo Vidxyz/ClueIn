@@ -36,7 +36,7 @@ class CreateNewGameView extends StatefulWidget {
         providers: [
           BlocProvider<CreateNewGameBloc>(
             create: (context) => CreateNewGameBloc(
-              sembast: RepositoryProvider.of<SembastRepository>(context),
+              sembast: SembastRepository(),
             ),
           ),
         ],
@@ -152,7 +152,6 @@ class CreateNewGameViewState extends State<CreateNewGameView> {
           });
         }
       }
-    }
     } else if (pageNumber == 2) {
       setState(() {
         floatingActionButtonIcon =

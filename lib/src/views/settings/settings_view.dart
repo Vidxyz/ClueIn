@@ -26,7 +26,7 @@ class SettingsView extends StatefulWidget {
           providers: [
             BlocProvider<SettingsBloc>(
               create: (context) => SettingsBloc(
-                sembast: RepositoryProvider.of<SembastRepository>(context),
+                sembast: SembastRepository(),
               ),
             ),
           ],

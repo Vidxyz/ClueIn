@@ -197,7 +197,7 @@ class AddInitialCardsViewState extends State<AddInitialCardsView> with WidgetsBi
         onClickTarget: (target) {},
         onClickTargetWithTapPosition: (target, tapDetails) {},
         onClickOverlay: (target) {},
-        onSkip: () {},
+        onSkip: () => true,
       );
     }
 

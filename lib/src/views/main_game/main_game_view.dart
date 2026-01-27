@@ -58,7 +58,7 @@ class MainGameView extends StatefulWidget {
           providers: [
             BlocProvider<MainGameBloc>(
               create: (context) => MainGameBloc(
-                sembast: RepositoryProvider.of<SembastRepository>(context),
+                sembast: SembastRepository(),
               ),
             ),
           ],
@@ -691,7 +691,7 @@ class MainGameViewState extends State<MainGameView> {
       onClickTarget: (target) {},
       onClickTargetWithTapPosition: (target, tapDetails) {},
       onClickOverlay: (target) {},
-      onSkip: () {},
+      onSkip: () => true,
     );
   }
 

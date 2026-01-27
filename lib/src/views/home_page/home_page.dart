@@ -12,7 +12,7 @@ import 'package:cluein_app/src/views/load_game/load_game.dart';
 import 'package:cluein_app/src/views/settings/settings_view.dart';
 import 'package:cluein_app/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class HomePageView extends StatefulWidget {
@@ -26,7 +26,7 @@ class HomePageView extends StatefulWidget {
         providers: [
           BlocProvider<HomePageBloc>(
             create: (context) => HomePageBloc(
-              sembast: RepositoryProvider.of<SembastRepository>(context),
+              sembast: SembastRepository(),
             ),
           ),
         ],

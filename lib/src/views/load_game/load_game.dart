@@ -28,7 +28,7 @@ class LoadGameView extends StatefulWidget {
           providers: [
             BlocProvider<LoadGameBloc>(
               create: (context) => LoadGameBloc(
-                sembast: RepositoryProvider.of<SembastRepository>(context),
+                sembast: SembastRepository(),
               ),
             ),
           ],
