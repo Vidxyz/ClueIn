@@ -6,9 +6,11 @@ import 'package:cluein_app/src/utils/widget_utils.dart';
 import 'package:cluein_app/src/views/create_new_game/bloc/create_new_game_bloc.dart';
 import 'package:cluein_app/src/views/create_new_game/bloc/create_new_game_event.dart';
 import 'package:cluein_app/src/views/create_new_game/bloc/create_new_game_state.dart';
+import 'package:cluein_app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:numberpicker/numberpicker.dart';
 
 class AddBasicGameDetailsView extends StatefulWidget {
@@ -109,41 +111,42 @@ class AddBasicGameDetailsViewState extends State<AddBasicGameDetailsView> with A
       child: BlocBuilder<CreateNewGameBloc, CreateNewGameState>(
         builder: (context, state) {
           if (state is NewGameDetailsModified) {
+            final pad = MediaQuery.of(context).padding;
+            final horizontal = 20.0 + (MediaQuery.of(context).size.width > 400 ? 12.0 : 0.0);
             return ScrollConfiguration(
               behavior: const ScrollBehavior(),
               child: GlowingOverscrollIndicator(
                 axisDirection: AxisDirection.down,
                 color: widget.primaryAppColorFromSetting,
                 child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(horizontal, pad.top + 16, horizontal, pad.bottom + 100),
                   child: Center(
                     child: GestureDetector(
-                      onTap: () {
-                        KeyboardUtils.hideKeyboard(context);
-                      },
+                      onTap: () => KeyboardUtils.hideKeyboard(context),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: WidgetUtils.skipNulls([
-                          Divider(color: Theme.of(context).primaryColor),
-                          WidgetUtils.spacer(2.5),
-                          _renderGameNameView(),
-                          WidgetUtils.spacer(2.5),
-                          _renderTotalPlayers(),
-                          Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Text(
-                              "You are P1",
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  color: widget.primaryAppColorFromSetting,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold
-                              ),
+                          _sectionCard(
+                            child: _renderGameNameView(),
+                          ),
+                          const SizedBox(height: 16),
+                          _sectionCard(
+                            child: _renderTotalPlayers(),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'You are P1',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.plusJakartaSans(
+                              color: widget.primaryAppColorFromSetting,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                          WidgetUtils.spacer(2.5),
-                          _renderParticipantsList(state),
-                          // Move this to its own widget
-                          // _renderAvailabilitiesView(state),
+                          const SizedBox(height: 16),
+                          _sectionCard(
+                            child: _renderParticipantsList(state),
+                          ),
                         ]),
                       ),
                     ),
@@ -159,6 +162,26 @@ class AddBasicGameDetailsViewState extends State<AddBasicGameDetailsView> with A
       );
   }
 
+  Widget _sectionCard({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: radius,
+        border: Border.all(color: const Color(0xFFEEEEF0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
   _renderParticipantsList(NewGameDetailsModified state) {
     return ListView.builder(
         shrinkWrap: true,
@@ -166,7 +189,7 @@ class AddBasicGameDetailsViewState extends State<AddBasicGameDetailsView> with A
         physics: const NeverScrollableScrollPhysics(),
         itemBuilder: (context, index) {
           return Padding(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.only(bottom: 12),
             child: Row(
               mainAxisSize: MainAxisSize.max,
               children: [
@@ -174,11 +197,11 @@ class AddBasicGameDetailsViewState extends State<AddBasicGameDetailsView> with A
                     flex: 1,
                     child: Center(
                       child: Text(
-                        "P${index + 1}",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: index == 0 ? widget.primaryAppColorFromSetting : null,
+                        'P${index + 1}',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                          color: index == 0 ? widget.primaryAppColorFromSetting : ColorConstants.textDarkPrimary,
                         ),
                       ),
                     )
@@ -211,47 +234,37 @@ class AddBasicGameDetailsViewState extends State<AddBasicGameDetailsView> with A
                           keyboardType: TextInputType.name,
                           decoration: InputDecoration(
                             hintText: playerNamesHint[index],
-                            hintStyle: const TextStyle(color: Colors.grey),
+                            hintStyle: GoogleFonts.plusJakartaSans(color: ColorConstants.textDarkSecondary, fontSize: 14),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            filled: true,
+                            fillColor: const Color(0xFFF8F7FC),
                             enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: widget.primaryAppColorFromSetting, width: 2.0),
+                              borderRadius: radiusSmall,
+                              borderSide: BorderSide(color: widget.primaryAppColorFromSetting.withOpacity(0.4)),
                             ),
-                            focusedBorder:  OutlineInputBorder(
-                              borderSide: BorderSide(color: widget.primaryAppColorFromSetting, width: 2.0),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: radiusSmall,
+                              borderSide: BorderSide(color: widget.primaryAppColorFromSetting, width: 2),
                             ),
-                            border: OutlineInputBorder(
-                              borderSide: BorderSide(
-                                color: widget.primaryAppColorFromSetting,
-                              ),
-                            ),
+                            border: OutlineInputBorder(borderRadius: radiusSmall),
                             suffixIcon: IconButton(
                               onPressed: () {
                                 playerNameControllers[index].clear();
                                 final currentState = _createNewGameBloc.state;
                                 if (currentState is NewGameDetailsModified) {
-                                  Map<int, String> newList = Map.from(currentState.playerNames);
-                                  newList[index] = "";
+                                  final newList = Map<int, String>.from(currentState.playerNames);
+                                  newList[index] = '';
                                   _createNewGameBloc.add(
-                                      NewGameDetailedChanged(
-                                          gameName: currentState.gameName,
-                                          totalPlayers: currentState.totalPlayers,
-                                          playerNames: newList,
-                                          initialCards: currentState.initialCards
-                                      )
+                                    NewGameDetailedChanged(
+                                      gameName: currentState.gameName,
+                                      totalPlayers: currentState.totalPlayers,
+                                      playerNames: newList,
+                                      initialCards: currentState.initialCards,
+                                    ),
                                   );
                                 }
                               },
-                              icon: const SizedBox(
-                                height: 25,
-                                child: CircleAvatar(
-                                  backgroundColor: Colors.redAccent,
-                                  child: Center(
-                                    child: Icon(
-                                      Icons.clear,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              icon: Icon(Icons.clear_rounded, size: 20, color: ColorConstants.textDarkSecondary),
                             ),
                           ),
                         ),
@@ -266,125 +279,123 @@ class AddBasicGameDetailsViewState extends State<AddBasicGameDetailsView> with A
   }
 
   _renderTotalPlayers() {
-    return Padding(
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          const Expanded(
-              flex: 5,
-              child: Center(
-                child: Text(
-                  "Total Players",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+    return Row(
+      mainAxisSize: MainAxisSize.max,
+      children: [
+        Expanded(
+          flex: 5,
+          child: Center(
+            child: Text(
+              'Total Players',
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+                color: ColorConstants.textDarkPrimary,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          flex: 8,
+          child: NumberPicker(
+            selectedTextStyle: GoogleFonts.plusJakartaSans(
+              color: widget.primaryAppColorFromSetting,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+            ),
+            textStyle: GoogleFonts.plusJakartaSans(
+              fontSize: 18,
+              color: ColorConstants.textDarkSecondary,
+            ),
+            value: totalPlayerCountState,
+            minValue: 2,
+            maxValue: 6,
+            onChanged: (value) {
+              setState(() => totalPlayerCountState = max(min(value, 6), 2));
+              final currentState = _createNewGameBloc.state;
+              if (currentState is NewGameDetailsModified) {
+                _createNewGameBloc.add(
+                  NewGameDetailedChanged(
+                    gameName: currentState.gameName,
+                    totalPlayers: totalPlayerCountState,
+                    playerNames: currentState.playerNames,
+                    initialCards: currentState.initialCards,
                   ),
-                ),
-              )
+                );
+              }
+            },
           ),
-          Expanded(
-              flex: 8,
-              child: NumberPicker(
-                selectedTextStyle: TextStyle(
-                  color: widget.primaryAppColorFromSetting,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-                value: totalPlayerCountState,
-                minValue: 2,
-                maxValue: 6,
-                onChanged: (value) {
-                  setState(() {
-                    totalPlayerCountState = max(min(value, 6), 2);
-                  });
-                  final currentState = _createNewGameBloc.state;
-                  if (currentState is NewGameDetailsModified) {
-                    _createNewGameBloc.add(
-                        NewGameDetailedChanged(
-                            gameName: currentState.gameName,
-                            totalPlayers: totalPlayerCountState,
-                            playerNames: currentState.playerNames,
-                            initialCards: currentState.initialCards
-                        )
-                    );
-                  }
-                },
-              )
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   _renderGameNameView() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text("Game name", style: TextStyle(fontSize: 16),),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          child: TextField(
-            textCapitalization: TextCapitalization.words,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-            controller: gameNameController,
-            onChanged: (text) {
-              if (text.trim().isEmpty) {
-                gameNameController.clear();
-              }
-              final currentState = _createNewGameBloc.state;
-              if (currentState is NewGameDetailsModified) {
-                _createNewGameBloc.add(
-                    NewGameDetailedChanged(
-                        gameName: text.trim(),
-                        totalPlayers: currentState.totalPlayers,
-                        playerNames: currentState.playerNames,
-                        initialCards: currentState.initialCards
-                    )
-                );
-              }
-            },
-            decoration: InputDecoration(
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: widget.primaryAppColorFromSetting, width: 2.0),
-              ),
-              focusedBorder:  OutlineInputBorder(
-                borderSide: BorderSide(color: widget.primaryAppColorFromSetting, width: 2.0),
-              ),
-              border: const OutlineInputBorder(),
-              hintText: 'Enter game name',
-              hintStyle: const TextStyle(color: Colors.grey, fontWeight: FontWeight.normal),
-              suffixIcon: IconButton(
-                onPressed: () {
-                  gameNameController.clear();
-                  final currentState = _createNewGameBloc.state;
-                  if (currentState is NewGameDetailsModified) {
-                    _createNewGameBloc.add(
-                        NewGameDetailedChanged(
-                            gameName: "",
-                            totalPlayers: currentState.totalPlayers,
-                            playerNames: currentState.playerNames,
-                            initialCards: currentState.initialCards
-                        )
-                    );
-                  }
-                },
-                icon: const SizedBox(
-                  height: 25,
-                  child: CircleAvatar(
-                    backgroundColor: Colors.redAccent,
-                    child: Center(
-                      child: Icon(
-                          Icons.clear,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+        Text(
+          'Game name',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: ColorConstants.textDarkPrimary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          textCapitalization: TextCapitalization.words,
+          style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w600),
+          textAlign: TextAlign.center,
+          controller: gameNameController,
+          onChanged: (text) {
+            if (text.trim().isEmpty) gameNameController.clear();
+            final currentState = _createNewGameBloc.state;
+            if (currentState is NewGameDetailsModified) {
+              _createNewGameBloc.add(
+                NewGameDetailedChanged(
+                  gameName: text.trim(),
+                  totalPlayers: currentState.totalPlayers,
+                  playerNames: currentState.playerNames,
+                  initialCards: currentState.initialCards,
                 ),
-              ),
+              );
+            }
+          },
+          decoration: InputDecoration(
+            hintText: 'Enter game name',
+            hintStyle: GoogleFonts.plusJakartaSans(color: ColorConstants.textDarkSecondary, fontWeight: FontWeight.w500),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            filled: true,
+            fillColor: const Color(0xFFF8F7FC),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: radiusSmall,
+              borderSide: BorderSide(color: widget.primaryAppColorFromSetting.withOpacity(0.4)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: radiusSmall,
+              borderSide: BorderSide(color: widget.primaryAppColorFromSetting, width: 2),
+            ),
+            border: OutlineInputBorder(borderRadius: radiusSmall),
+            suffixIcon: IconButton(
+              onPressed: () {
+                gameNameController.clear();
+                final currentState = _createNewGameBloc.state;
+                if (currentState is NewGameDetailsModified) {
+                  _createNewGameBloc.add(
+                    NewGameDetailedChanged(
+                      gameName: '',
+                      totalPlayers: currentState.totalPlayers,
+                      playerNames: currentState.playerNames,
+                      initialCards: currentState.initialCards,
+                    ),
+                  );
+                }
+              },
+              icon: Icon(Icons.clear_rounded, size: 20, color: ColorConstants.textDarkSecondary),
             ),
           ),
-        )
+        ),
       ],
     );
   }

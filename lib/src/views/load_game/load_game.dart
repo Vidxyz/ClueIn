@@ -4,6 +4,7 @@ import 'package:cluein_app/src/models/settings/game_settings.dart';
 import 'package:cluein_app/src/utils/constant_utils.dart';
 import 'package:cluein_app/src/utils/route_utils.dart';
 import 'package:cluein_app/src/utils/widget_utils.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:cluein_app/src/views/create_new_game/create_new_game.dart';
 import 'package:cluein_app/src/views/load_game/bloc/load_game_bloc.dart';
 import 'package:cluein_app/src/views/load_game/bloc/load_game_event.dart';
@@ -58,7 +59,7 @@ class LoadGameViewState extends State<LoadGameView> {
       appBar: AppBar(
         title: Text(
           'Load game',
-          style: TextStyle(
+          style: GoogleFonts.plusJakartaSans(
             color: primary,
             fontWeight: FontWeight.w700,
             fontSize: 18,

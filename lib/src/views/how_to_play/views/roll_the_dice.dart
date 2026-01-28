@@ -1,7 +1,9 @@
 import 'package:cluein_app/src/models/settings/game_settings.dart';
 import 'package:cluein_app/src/utils/screen_utils.dart';
 import 'package:cluein_app/src/utils/widget_utils.dart';
+import 'package:cluein_app/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class RollTheDice extends StatelessWidget {
   final GameSettings gameSettings;
@@ -10,105 +12,105 @@ class RollTheDice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = gameSettings.primaryColorSetting;
+    final pad = MediaQuery.of(context).padding;
+    final horizontal = 24.0 + (MediaQuery.of(context).size.width > 400 ? 8.0 : 0.0);
     return SizedBox(
       height: ScreenUtils.getScreenHeight(context),
-      child: Card(
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15.0),
-            side: BorderSide(
-                color: gameSettings.primaryColorSetting,
-                width: 1
-            )
-        ),
-        child: SingleChildScrollView(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(horizontal, pad.top + 16, horizontal, pad.bottom + 100),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: radiusLarge,
+            border: Border.all(color: primary.withOpacity(0.3)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              WidgetUtils.spacer(5),
-              WidgetUtils.divider(gameSettings.primaryColorSetting),
-              WidgetUtils.spacer(5),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Center(
-                  child: Text(
-                    "Step 1: Roll the dice",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: gameSettings.primaryColorSetting,
-                    ),
-                  ),
-                ),
-              ),
-              WidgetUtils.spacer(5),
-              WidgetUtils.divider(gameSettings.primaryColorSetting),
-              WidgetUtils.spacer(5),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
+              WidgetUtils.divider(primary),
+              const SizedBox(height: 16),
+              Center(
                 child: Text(
-                  "Roll a pair of dice and take note of the number. This is the maximum number of squares your character can move on this turn.",
+                  'Step 1: Roll the dice',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    // fontWeight: FontWeight.bold,
-                    color: gameSettings.primaryColorSetting,
-                    fontSize: 16,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: primary,
                   ),
                 ),
               ),
-              WidgetUtils.spacer(10),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: RichText(
-                    textAlign: TextAlign.center,
-                    text: TextSpan(
-                        text: "Move into a room of your choice to make an accusation. ",
-                        style: TextStyle(
-                            color: gameSettings.primaryColorSetting,
-                            fontSize: 16,
-                            // fontWeight: FontWeight.bold,
-                        ),
-                        children: const [
-                          TextSpan(
-                              text: "If you are unable to move to a room, your turn ends here.",
-                              style: TextStyle(
-                                  color: Colors.red,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold
-                              )
-                          ),
-                        ]
-                    )
-                )
+              const SizedBox(height: 16),
+              WidgetUtils.divider(primary),
+              const SizedBox(height: 20),
+              Text(
+                'Roll a pair of dice and note the number. That\'s the maximum number of squares your character can move this turn.',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.plusJakartaSans(
+                  color: primary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  height: 1.4,
+                ),
               ),
-              WidgetUtils.spacer(10),
-              Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: RichText(
-                      textAlign: TextAlign.center,
-                      text: TextSpan(
-                          text: "Some rooms have trapdoors leading to other rooms. ",
-                          style: TextStyle(
-                            color: gameSettings.primaryColorSetting,
-                            fontSize: 16,
-                            // fontWeight: FontWeight.bold,
-                          ),
-                          children: const [
-                            TextSpan(
-                                text: "You may only use a trapdoor once every time you enter the room, BEFORE you roll the dice. ",
-                                style: TextStyle(
-                                    color: Colors.red,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold
-                                )
-                            ),
-                          ]
-                      )
-                  )
+              const SizedBox(height: 16),
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  text: 'Move into a room of your choice to make an accusation. ',
+                  style: GoogleFonts.plusJakartaSans(
+                    color: primary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: 'If you can\'t reach a room, your turn ends.',
+                      style: GoogleFonts.plusJakartaSans(
+                        color: ColorConstants.errorMain,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              WidgetUtils.spacer(5),
-              WidgetUtils.divider(gameSettings.primaryColorSetting),
-              WidgetUtils.spacer(5),
+              const SizedBox(height: 16),
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  text: 'Some rooms have trapdoors to other rooms. ',
+                  style: GoogleFonts.plusJakartaSans(
+                    color: primary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: 'You may use a trapdoor only once per room visit, before rolling the dice.',
+                      style: GoogleFonts.plusJakartaSans(
+                        color: ColorConstants.errorMain,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              WidgetUtils.divider(primary),
             ],
           ),
         ),

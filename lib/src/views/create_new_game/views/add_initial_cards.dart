@@ -8,8 +8,10 @@ import 'package:cluein_app/src/views/create_new_game/bloc/create_new_game_event.
 import 'package:cluein_app/src/views/create_new_game/bloc/create_new_game_state.dart';
 import 'package:cluein_app/src/views/create_new_game/create_new_game.dart';
 import 'package:cluein_app/src/views/main_game/main_game_view.dart';
+import 'package:cluein_app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 
@@ -251,6 +253,8 @@ class AddInitialCardsViewState extends State<AddInitialCardsView> with WidgetsBi
                 }
               });
 
+              final pad = MediaQuery.of(context).padding;
+              final horizontal = 20.0 + (MediaQuery.of(context).size.width > 400 ? 12.0 : 0.0);
               return ScrollConfiguration(
                 behavior: const ScrollBehavior(),
                 child: GlowingOverscrollIndicator(
@@ -258,12 +262,13 @@ class AddInitialCardsViewState extends State<AddInitialCardsView> with WidgetsBi
                   color: widget.gameSettings.primaryColorSetting,
                   child: SingleChildScrollView(
                     physics: const ScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(horizontal, pad.top + 8, horizontal, pad.bottom + 100),
                     child: Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: WidgetUtils.skipNulls([
-                          Divider(color: Theme.of(context).primaryColor),
-                          WidgetUtils.spacer(2.5),
+                          WidgetUtils.divider(widget.gameSettings.primaryColorSetting),
+                          const SizedBox(height: 12),
                           _renderGameNameView(state),
                           WidgetUtils.spacer(2.5),
                           _renderTotalPlayers(state),
@@ -328,12 +333,12 @@ class AddInitialCardsViewState extends State<AddInitialCardsView> with WidgetsBi
                       isPersonSectionExpanded = !isExpanded;
                     });
                   },
-                  title: const Text(
-                    "Characters",
-                    style:  TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                        color: Colors.grey
+                  title: Text(
+                    'Characters',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      color: widget.gameSettings.primaryColorSetting,
                     ),
                   ),
                 );
@@ -365,12 +370,12 @@ class AddInitialCardsViewState extends State<AddInitialCardsView> with WidgetsBi
                       isWeaponSectionExpanded = !isExpanded;
                     });
                   },
-                  title: const Text(
-                    "Weapons",
-                    style:  TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                        color: Colors.grey
+                  title: Text(
+                    'Weapons',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      color: widget.gameSettings.primaryColorSetting,
                     ),
                   ),
                 );
@@ -402,12 +407,12 @@ class AddInitialCardsViewState extends State<AddInitialCardsView> with WidgetsBi
                       isRoomSectionExpanded = !isExpanded;
                     });
                   },
-                  title: const Text(
-                    "Rooms",
-                    style:  TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                        color: Colors.grey
+                  title: Text(
+                    'Rooms',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      color: widget.gameSettings.primaryColorSetting,
                     ),
                   ),
                 );

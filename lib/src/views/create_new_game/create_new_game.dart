@@ -87,37 +87,58 @@ class CreateNewGameViewState extends State<CreateNewGameView> {
   Widget build(BuildContext context) {
     final primary = widget.gameSettings.primaryColorSetting;
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F7FC),
-      appBar: AppBar(
-        title: Text(
-          'New Game',
-          key: userPromptTextKey,
-          style: GoogleFonts.plusJakartaSans(
-            color: primary,
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFFF8F7FC),
+              primary.withOpacity(0.04),
+              const Color(0xFFF5F4F9),
+            ],
           ),
         ),
-        iconTheme: IconThemeData(color: primary, size: 24),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: BlocListener<CreateNewGameBloc, CreateNewGameState>(
-        listener: (context, state) {
-          if (state is NewGameDetailsModified) {
-
-          }
-          else if (state is NewGameSavedAndReadyToStart) {
-            Navigator.push(
-                context,
-                MainGameView.route(
-                    gameDefinition: state.gameDefinition,
-                    gameSettings: widget.gameSettings,
-                )
-            ).then((value) => Navigator.pop(context));
-          }
-        },
-        child: _pageViews(),
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppBar(
+                title: Text(
+                  'New Game',
+                  key: userPromptTextKey,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                  ),
+                ),
+                iconTheme: IconThemeData(color: primary, size: 24),
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+              ),
+              Expanded(
+                child: BlocListener<CreateNewGameBloc, CreateNewGameState>(
+                  listener: (context, state) {
+                    if (state is NewGameDetailsModified) {}
+                    else if (state is NewGameSavedAndReadyToStart) {
+                      Navigator.push(
+                        context,
+                        MainGameView.route(
+                          gameDefinition: state.gameDefinition,
+                          gameSettings: widget.gameSettings,
+                        ),
+                      ).then((value) => Navigator.pop(context));
+                    }
+                  },
+                  child: _pageViews(),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
       floatingActionButton: dynamicActionButtons,
       // bottomNavigationBar: WidgetUtils.wrapAdWidgetWithUpgradeToMobileTextIfNeeded(adWidget, maxHeight),
