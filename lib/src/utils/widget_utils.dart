@@ -10,33 +10,42 @@ class WidgetUtils {
 
   static Widget viewUnderDismissibleListTile() {
     return Container(
-      color: Colors.redAccent,
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.only(right: 20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE53935),
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: const Row(
-        mainAxisSize: MainAxisSize.max,
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Expanded(
-            flex: 5,
-              child: Center(
-                  child: Text(
-                    "Remove",
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold
-                    ),
-                  )
-              )
+          Text(
+            'Remove',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          Expanded(
-              flex: 1,
-              child: Icon(Icons.remove_circle, color: Colors.white,)
-          ),
+          SizedBox(width: 8),
+          Icon(Icons.delete_outline_rounded, color: Colors.white, size: 22),
         ],
       ),
     );
   }
 
-  static Widget progressIndicator(Color color) => Center(child: CircularProgressIndicator(color: color,),);
+  static Widget progressIndicator(Color color) => Center(
+        child: SizedBox(
+          width: 32,
+          height: 32,
+          child: CircularProgressIndicator(
+            color: color,
+            strokeWidth: 2.5,
+            strokeCap: StrokeCap.round,
+          ),
+        ),
+      );
 
   static Widget divider(Color color) {
     return Divider(

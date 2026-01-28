@@ -6,8 +6,10 @@ import 'package:cluein_app/src/views/create_new_game/bloc/create_new_game_bloc.d
 import 'package:cluein_app/src/views/create_new_game/bloc/create_new_game_event.dart';
 import 'package:cluein_app/src/views/create_new_game/bloc/create_new_game_state.dart';
 import 'package:cluein_app/src/views/main_game/main_game_view.dart';
+import 'package:cluein_app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 
 class AddPublicInfoCardsView extends StatefulWidget {
@@ -110,6 +112,8 @@ class AddPublicInfoCardsViewState extends State<AddPublicInfoCardsView> with Wid
                 }
               });
 
+              final pad = MediaQuery.of(context).padding;
+              final horizontal = 20.0 + (MediaQuery.of(context).size.width > 400 ? 12.0 : 0.0);
               return ScrollConfiguration(
                 behavior: const ScrollBehavior(),
                 child: GlowingOverscrollIndicator(
@@ -117,22 +121,23 @@ class AddPublicInfoCardsViewState extends State<AddPublicInfoCardsView> with Wid
                   color: widget.gameSettings.primaryColorSetting,
                   child: SingleChildScrollView(
                     physics: const ScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(horizontal, pad.top + 8, horizontal, pad.bottom + 100),
                     child: Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: WidgetUtils.skipNulls([
-                          Divider(color: Theme.of(context).primaryColor),
-                          WidgetUtils.spacer(2.5),
+                          WidgetUtils.divider(widget.gameSettings.primaryColorSetting),
+                          const SizedBox(height: 12),
                           _renderGameNameView(state),
-                          WidgetUtils.spacer(2.5),
+                          const SizedBox(height: 12),
                           _renderTotalPlayers(state),
-                          WidgetUtils.spacer(2.5),
+                          const SizedBox(height: 12),
                           _renderSelectNumberOfCardsHintText(),
-                          WidgetUtils.spacer(2.5),
+                          const SizedBox(height: 12),
                           _renderAllPersonCards(state),
-                          WidgetUtils.spacer(2.5),
+                          const SizedBox(height: 12),
                           _renderAllWeaponsCards(state),
-                          WidgetUtils.spacer(2.5),
+                          const SizedBox(height: 12),
                           _renderAllRoomsCards(state),
                         ]),
                       ),
@@ -151,14 +156,14 @@ class AddPublicInfoCardsViewState extends State<AddPublicInfoCardsView> with Wid
   _renderSelectNumberOfCardsHintText() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(5.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Text(
-          "Please select the ${widget.maxCardsPublicInfo} cards that has been set aside for everyone to know.",
+          'Select the ${widget.maxCardsPublicInfo} card(s) set aside for everyone to see.',
           textAlign: TextAlign.center,
-          style: TextStyle(
-              color: widget.gameSettings.primaryColorSetting,
-              fontSize: 14,
-              fontWeight: FontWeight.bold
+          style: GoogleFonts.plusJakartaSans(
+            color: widget.gameSettings.primaryColorSetting,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -183,12 +188,12 @@ class AddPublicInfoCardsViewState extends State<AddPublicInfoCardsView> with Wid
                       isPersonSectionExpanded = !isExpanded;
                     });
                   },
-                  title: const Text(
-                    "Characters",
-                    style:  TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                        color: Colors.grey
+                  title: Text(
+                    'Characters',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      color: widget.gameSettings.primaryColorSetting,
                     ),
                   ),
                 );
@@ -220,12 +225,12 @@ class AddPublicInfoCardsViewState extends State<AddPublicInfoCardsView> with Wid
                       isWeaponSectionExpanded = !isExpanded;
                     });
                   },
-                  title: const Text(
-                    "Weapons",
-                    style:  TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                        color: Colors.grey
+                  title: Text(
+                    'Weapons',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      color: widget.gameSettings.primaryColorSetting,
                     ),
                   ),
                 );
@@ -257,12 +262,12 @@ class AddPublicInfoCardsViewState extends State<AddPublicInfoCardsView> with Wid
                       isRoomSectionExpanded = !isExpanded;
                     });
                   },
-                  title: const Text(
-                    "Rooms",
-                    style:  TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                        color: Colors.grey
+                  title: Text(
+                    'Rooms',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 18,
+                      color: widget.gameSettings.primaryColorSetting,
                     ),
                   ),
                 );

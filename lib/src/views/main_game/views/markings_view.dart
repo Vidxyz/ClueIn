@@ -4,8 +4,9 @@ import 'package:cluein_app/src/utils/screen_utils.dart';
 import 'package:cluein_app/src/utils/widget_utils.dart';
 import 'package:cluein_app/src/views/main_game/main_game_view.dart';
 import 'package:cluein_app/src/views/shared_components/ads/custom_markings_layout.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cluein_app/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 typedef CloseDialogAndSaveStateCallback = Function(EntityType entityType, String currentEntity, String currentPlayerName);
 typedef CloseDialogAndResetCellCallback = Function(EntityType entityType, String currentEntity, String currentPlayerName);
@@ -66,32 +67,35 @@ class MarkingsViewState extends State<MarkingsView> {
 
   _resetCellButton() {
     return Padding(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       child: ElevatedButton(
         style: ButtonStyle(
           backgroundColor: MaterialStateProperty.all<Color>(widget.primaryColorSetting),
+          minimumSize: MaterialStateProperty.all(const Size(0, 40)),
+          padding: MaterialStateProperty.all(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
         ),
         onPressed: () async {
           widget.closeDialogAndResetCellCallback(widget.entityType, widget.currentEntity, widget.currentPlayerName);
           Navigator.pop(context, true);
         },
-        child: const Text("Reset cell", style: TextStyle(fontSize: 15, color: Colors.white)),
+        child: Text("Reset cell", style: GoogleFonts.plusJakartaSans(fontSize: 14, color: Colors.white, fontWeight: FontWeight.w500)),
       ),
     );
   }
 
   _dismissDialogButton() {
     return Padding(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       child: ElevatedButton(
         style: ButtonStyle(
           backgroundColor: MaterialStateProperty.all<Color>(widget.primaryColorSetting),
+          minimumSize: MaterialStateProperty.all(const Size(0, 40)),
+          padding: MaterialStateProperty.all(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
         ),
         onPressed: () async {
-          // widget.closeDialogCallback(widget.entityType, widget.currentEntity, widget.currentPlayerName);
           Navigator.pop(context, false);
         },
-        child: const Text("Go back", style: TextStyle(fontSize: 15, color: Colors.white)),
+        child: Text("Go back", style: GoogleFonts.plusJakartaSans(fontSize: 14, color: Colors.white, fontWeight: FontWeight.w500)),
       ),
     );
   }
@@ -104,30 +108,28 @@ class MarkingsViewState extends State<MarkingsView> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.only(top: 16),
               child: Center(
                 child: Text(
-                  "Current markings",
+                  'Current markings',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: widget.primaryColorSetting
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    color: widget.primaryColorSetting,
                   ),
                 ),
               ),
             ),
-            WidgetUtils.spacer(2.5),
+            const SizedBox(height: 12),
             Card(
               elevation: 0,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15.0),
-                  side: BorderSide(
-                      color: widget.primaryColorSetting,
-                      width: 2.5
-                  )
+                borderRadius: radiusLarge,
+                side: BorderSide(color: widget.primaryColorSetting, width: 2),
               ),
               child: SizedBox(
-                height: 120,
+                height: 88,
                 child: widget.currentMarkings.isEmpty ? Container() : CustomMarkingsLayout(
                   isPartOfDialog: true,
                   children: widget.currentMarkings.map((marking) {
@@ -140,120 +142,59 @@ class MarkingsViewState extends State<MarkingsView> {
             ),
             WidgetUtils.spacer(2.5),
             Padding(
-              padding: const EdgeInsets.all(5.0),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Center(
                 child: Text(
-                  "Select a marker to apply to the ${widget.entityType.name}/Player combo",
+                  'Select a marker for ${widget.entityType.name} / ${widget.currentPlayerName.split(ConstantUtils.UNIQUE_NAME_DELIMITER).firstOrNull ?? widget.currentPlayerName}',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontWeight: FontWeight.normal,
-                      color: widget.primaryColorSetting
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                    color: widget.primaryColorSetting,
                   ),
                 ),
               ),
             ),
-            WidgetUtils.spacer(2.5),
+            const SizedBox(height: 12),
             _divider(),
             Text(
-              "Symbols",
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: widget.primaryColorSetting,
+              'Symbols',
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w600,
                 fontSize: 16,
+                color: widget.primaryColorSetting,
               ),
             ),
             WidgetUtils.spacer(2.5),
-            Row(
-              children: [
-                Expanded(
-                  // Check marker
-                    child: SizedBox(
-                      width: 40,
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            if (selectedMarkingsFromDialogState.contains(ConstantUtils.tick)) {
-                              selectedMarkingsFromDialogState.remove(ConstantUtils.tick);
-                            }
-                            else {
-                              selectedMarkingsFromDialogState.add(ConstantUtils.tick);
-                            }
-                          });
-                          widget.setStateAndPopIfNeededCallback(ConstantUtils.tick, widget.entityType, widget.currentEntity, widget.currentPlayerName);
-                        },
-                        child: const CircleAvatar(
-                          backgroundColor: Colors.teal,
-                          child: Icon(
-                            Icons.check,
-                            size: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    )
-                ),
-                Expanded(
-                  // Cross marker
-                    child: SizedBox(
-                      width: 40,
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            if (selectedMarkingsFromDialogState.contains(ConstantUtils.questionMark)) {
-                              selectedMarkingsFromDialogState.remove(ConstantUtils.questionMark);
-                            }
-                            else {
-                              selectedMarkingsFromDialogState.add(ConstantUtils.questionMark);
-                            }
-                          });
-                          widget.setStateAndPopIfNeededCallback(ConstantUtils.questionMark, widget.entityType, widget.currentEntity, widget.currentPlayerName);
-                        },
-                        child: const CircleAvatar(
-                          backgroundColor: Colors.amber,
-                          child: Icon(Icons.warning, size: 16, color: Colors.white,),
-                        ),
-                      ),
-                    )
-                ),
-                Expanded(
-                  // Cross marker
-                    child: SizedBox(
-                      width: 40,
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            if (selectedMarkingsFromDialogState.contains(ConstantUtils.cross)) {
-                              selectedMarkingsFromDialogState.remove(ConstantUtils.cross);
-                            }
-                            else {
-                              selectedMarkingsFromDialogState.add(ConstantUtils.cross);
-                            }
-                          });
-                          widget.setStateAndPopIfNeededCallback(ConstantUtils.cross, widget.entityType, widget.currentEntity, widget.currentPlayerName);
-                        },
-                        child: const CircleAvatar(
-                          backgroundColor: Colors.redAccent,
-                          child: Icon(Icons.close, size: 16, color: Colors.white,),
-                        ),
-                      ),
-                    )
-                ),
-              ],
+            Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _symbolButton(Colors.teal, Icons.check, ConstantUtils.tick),
+                  const SizedBox(width: 10),
+                  _symbolButton(Colors.amber, Icons.warning, ConstantUtils.questionMark),
+                  const SizedBox(width: 10),
+                  _symbolButton(Colors.redAccent, Icons.close, ConstantUtils.cross),
+                ],
+              ),
             ),
-            WidgetUtils.spacer(2.5),
+            const SizedBox(height: 12),
             _divider(),
             Text(
-              "Numbers",
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: widget.primaryColorSetting,
+              'Numbers',
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w600,
                 fontSize: 16,
+                color: widget.primaryColorSetting,
               ),
             ),
             GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               crossAxisCount: ScreenUtils.isPortraitOrientation(context) ? 6 : 12,
+              mainAxisSpacing: 4,
+              crossAxisSpacing: 4,
+              childAspectRatio: 1.15,
               children: [
                 _maybeMarker("1", selectedMarkingsFromDialogState.contains("1"), () {
                   setStateAndPopIfNeededCallback("1", widget.entityType, widget.currentEntity, widget.currentPlayerName);
@@ -293,20 +234,23 @@ class MarkingsViewState extends State<MarkingsView> {
                 }),
               ],
             ),
-            WidgetUtils.spacer(2.5),
+            const SizedBox(height: 12),
             _divider(),
             Text(
-              "Letters",
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: widget.primaryColorSetting,
+              'Letters',
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w600,
                 fontSize: 16,
+                color: widget.primaryColorSetting,
               ),
             ),
             GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               crossAxisCount: ScreenUtils.isPortraitOrientation(context) ? 6 : 12,
+              mainAxisSpacing: 4,
+              crossAxisSpacing: 4,
+              childAspectRatio: 1.15,
               children: [
                 _maybeMarker("A", selectedMarkingsFromDialogState.contains("A"), () {
                   setStateAndPopIfNeededCallback("A", widget.entityType, widget.currentEntity, widget.currentPlayerName);
@@ -386,94 +330,118 @@ class MarkingsViewState extends State<MarkingsView> {
     );
   }
 
+  static const double _symbolButtonSize = 36;
+  static const double _symbolIconSize = 16;
+
+  Widget _symbolButton(Color bg, IconData icon, String marker) {
+    return SizedBox(
+      width: _symbolButtonSize,
+      height: _symbolButtonSize,
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            if (selectedMarkingsFromDialogState.contains(marker)) {
+              selectedMarkingsFromDialogState.remove(marker);
+            } else {
+              selectedMarkingsFromDialogState.add(marker);
+            }
+          });
+          widget.setStateAndPopIfNeededCallback(marker, widget.entityType, widget.currentEntity, widget.currentPlayerName);
+        },
+        child: CircleAvatar(
+          backgroundColor: bg,
+          child: Icon(icon, size: _symbolIconSize, color: Colors.white),
+        ),
+      ),
+    );
+  }
+
+  static const double _vanillaSize = 40;
+  static const double _vanillaPadding = 6;
+  static const double _vanillaIconSize = 20;
+  static const double _vanillaFontSize = 16;
+
   Widget _maybeMarkerVanilla(String text, VoidCallback onTap) {
     if (text == ConstantUtils.tick) {
       return SizedBox(
-        width: 50,
+        width: _vanillaSize,
         child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: GestureDetector(
-              onTap: onTap,
-              child: const CircleAvatar(
-                backgroundColor: Colors.teal,
-                child: Icon(Icons.check, color: Colors.white, size: ConstantUtils.MARKING_ICON_DIAMETER_2,),
-              )
-          ),
-        ),
-      );
-
-    }
-    else if (text == ConstantUtils.cross) {
-      return SizedBox(
-        width: 50,
-        child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: GestureDetector(
-              onTap: onTap,
-              child: const CircleAvatar(
-                backgroundColor: Colors.redAccent,
-                child: Icon(Icons.close, size: ConstantUtils.MARKING_ICON_DIAMETER_2, color: Colors.white,),
-              ),
-            )
-        ),
-      );
-
-    }
-    else if (text == ConstantUtils.questionMark) {
-      return SizedBox(
-        width: 50,
-        child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: GestureDetector(
-              onTap: onTap,
-              child: const CircleAvatar(
-                backgroundColor: Colors.amber,
-                child: Icon(Icons.warning, size: ConstantUtils.MARKING_ICON_DIAMETER_2, color: Colors.white,),
-              ),
-            )
-        ),
-      );
-    }
-    else {
-      return SizedBox(
-        width: 50,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(_vanillaPadding),
           child: GestureDetector(
             onTap: onTap,
-            child: CircleAvatar(
-              backgroundColor: Colors.transparent,
-              child: Text(
-                  text,
-                  style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                      color: widget.primaryColorSetting
-                  )
-              ),
+            child: const CircleAvatar(
+              backgroundColor: Colors.teal,
+              child: Icon(Icons.check, color: Colors.white, size: _vanillaIconSize),
             ),
           ),
         ),
       );
     }
-  }
-
-  Widget _maybeMarker(String text, bool isSelectedAlready, VoidCallback onTap) {
+    if (text == ConstantUtils.cross) {
+      return SizedBox(
+        width: _vanillaSize,
+        child: Padding(
+          padding: const EdgeInsets.all(_vanillaPadding),
+          child: GestureDetector(
+            onTap: onTap,
+            child: const CircleAvatar(
+              backgroundColor: Colors.redAccent,
+              child: Icon(Icons.close, size: _vanillaIconSize, color: Colors.white),
+            ),
+          ),
+        ),
+      );
+    }
+    if (text == ConstantUtils.questionMark) {
+      return SizedBox(
+        width: _vanillaSize,
+        child: Padding(
+          padding: const EdgeInsets.all(_vanillaPadding),
+          child: GestureDetector(
+            onTap: onTap,
+            child: const CircleAvatar(
+              backgroundColor: Colors.amber,
+              child: Icon(Icons.warning, size: _vanillaIconSize, color: Colors.white),
+            ),
+          ),
+        ),
+      );
+    }
     return SizedBox(
-      width: 30,
+      width: _vanillaSize,
       child: Padding(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(_vanillaPadding),
         child: GestureDetector(
           onTap: onTap,
           child: CircleAvatar(
-            backgroundColor: isSelectedAlready ? Colors.redAccent : widget.primaryColorSetting,
+            backgroundColor: Colors.transparent,
             child: Text(
-                text,
-                style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold
-                )
+              text,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: _vanillaFontSize,
+                fontWeight: FontWeight.w800,
+                color: widget.primaryColorSetting,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _maybeMarker(String text, bool isSelectedAlready, VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: GestureDetector(
+        onTap: onTap,
+        child: CircleAvatar(
+          backgroundColor: isSelectedAlready ? Colors.redAccent : widget.primaryColorSetting,
+          child: Text(
+            text,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),

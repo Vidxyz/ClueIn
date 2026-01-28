@@ -9,6 +9,7 @@ import 'package:cluein_app/src/models/settings/game_settings.dart';
 import 'package:cluein_app/src/models/stack.dart';
 import 'package:cluein_app/src/utils/constant_utils.dart';
 import 'package:cluein_app/src/utils/keyboard_utils.dart';
+import 'package:cluein_app/src/utils/route_utils.dart';
 import 'package:cluein_app/src/utils/screen_utils.dart';
 import 'package:cluein_app/src/utils/snackbar_utils.dart';
 import 'package:cluein_app/src/utils/widget_utils.dart';
@@ -18,7 +19,9 @@ import 'package:cluein_app/src/views/main_game/bloc/main_game_state.dart';
 import 'package:cluein_app/src/views/main_game/views/markings_view.dart';
 import 'package:cluein_app/src/views/settings/settings_view.dart';
 import 'package:cluein_app/src/views/shared_components/ads/custom_markings_layout.dart';
+import 'package:cluein_app/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
@@ -49,23 +52,22 @@ class MainGameView extends StatefulWidget {
   static Route<bool> route({
     required GameDefinition gameDefinition,
     required GameSettings gameSettings,
-  }) => MaterialPageRoute(
-    settings: const RouteSettings(
-        name: routeName
-    ),
-    builder: (_) => MultiBlocProvider(
-      providers: [
-        BlocProvider<MainGameBloc>(
-            create: (context) => MainGameBloc(
-                sembast: RepositoryProvider.of<SembastRepository>(context),
-            )),
-      ],
-      child: MainGameView(
-        gameDefinition: gameDefinition,
-        gameSettings: gameSettings,
-      ),
-    ),
-  );
+  }) =>
+      RouteUtils.slideFromRight<bool>(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<MainGameBloc>(
+              create: (context) => MainGameBloc(
+                sembast: SembastRepository(),
+              ),
+            ),
+          ],
+          child: MainGameView(
+            gameDefinition: gameDefinition,
+            gameSettings: gameSettings,
+          ),
+        ),
+      );
 
   @override
   State<StatefulWidget> createState() {
@@ -689,7 +691,7 @@ class MainGameViewState extends State<MainGameView> {
       onClickTarget: (target) {},
       onClickTargetWithTapPosition: (target, tapDetails) {},
       onClickOverlay: (target) {},
-      onSkip: () {},
+      onSkip: () => true,
     );
   }
 
@@ -782,6 +784,7 @@ class MainGameViewState extends State<MainGameView> {
       _mainGameBloc.add(const GameOverEvent());
     }
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F7FC),
       appBar: AppBar(
         title: InkWell(
           onTap: () {
@@ -790,12 +793,19 @@ class MainGameViewState extends State<MainGameView> {
           child: Text(
             gameDefinitionState.gameName,
             key: gameNameTextKey,
-            style: TextStyle(color: primaryColorSettingState),
-          )
+            style: GoogleFonts.plusJakartaSans(
+              color: primaryColorSettingState,
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+            ),
+          ),
         ),
         iconTheme: IconThemeData(
           color: primaryColorSettingState,
+          size: 24,
         ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         actions: [
           // IconButton(
           //   icon: Icon(
@@ -1071,9 +1081,13 @@ class MainGameViewState extends State<MainGameView> {
                 leadingWidth: 0,
                 automaticallyImplyLeading: false,
                 pinned: true,
+                backgroundColor: const Color(0xFFF8F7FC),
+                elevation: 0,
+                surfaceTintColor: Colors.transparent,
                 bottom: PreferredSize(
-                  preferredSize: const Size.fromHeight(0),
+                  preferredSize: const Size.fromHeight(56),
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Divider(
                         height: 3,
@@ -1087,7 +1101,7 @@ class MainGameViewState extends State<MainGameView> {
                         thickness: 3,
                         endIndent: 0,
                         color: primaryColorSettingState,
-                      )
+                      ),
                     ],
                   ),
                 ),
@@ -1095,27 +1109,8 @@ class MainGameViewState extends State<MainGameView> {
             ),
             SliverList.list(
               children: [
-                Row(
-                  children: [
-                    _generateEntityNamesList(),
-                    SizedBox(
-                      height: ((ConstantUtils.CELL_SIZE_DEFAULT * ConstantUtils.allEntitites.length ) +
-                          (10 * ConstantUtils.HORIZONTAL_DIVIDER_SIZE_DEFAULT)).toDouble(),
-                      child: _verticalDivider(),
-                    ),
-                    Expanded(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minWidth: min(ScreenUtils.getScreenWidth(context), ScreenUtils.getMinimumScreenWidth()) * 2/3,
-                          maxWidth: (min(ScreenUtils.getScreenWidth(context), ScreenUtils.getMinimumScreenWidth()) * 2) + (min(ScreenUtils.getScreenWidth(context), ScreenUtils.getMinimumScreenWidth()) / 3),
-                        ),
-                        child: _generateEntityMarkings(),
-                      ),
-                    ),
-                  ],
-                )
+                _buildEntityTable(),
               ],
-
             ),
           ],
         ),
@@ -1163,22 +1158,28 @@ class MainGameViewState extends State<MainGameView> {
             height: ConstantUtils.CELL_SIZE_DEFAULT.toDouble(),
             child: Center(
               child: Card(
+                margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                elevation: 1,
+                shape: RoundedRectangleBorder(borderRadius: radiusSmall),
                 child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       child: Text(
-                          cardDisplayNameMap[currentEntity] ?? "",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: noPlayersHaveThisCard(EntityType.Character, currentEntity) ? FontWeight.bold : FontWeight.normal,
-                              color: noPlayersHaveThisCard(EntityType.Character, currentEntity) ? Colors.red : null,
-                              decoration: anyPlayerHasThisCardOrCardIsPublicInfo(EntityType.Character, currentEntity) ? TextDecoration.lineThrough : null,
-                              decorationColor: primaryColorSettingState,
-                              decorationThickness: 3,
-                          ),
+                        cardDisplayNameMap[currentEntity] ?? "",
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: noPlayersHaveThisCard(EntityType.Character, currentEntity) ? FontWeight.w600 : FontWeight.w500,
+                          color: noPlayersHaveThisCard(EntityType.Character, currentEntity) ? Colors.red : ColorConstants.textDarkPrimary,
+                          decoration: anyPlayerHasThisCardOrCardIsPublicInfo(EntityType.Character, currentEntity) ? TextDecoration.lineThrough : null,
+                          decorationColor: primaryColorSettingState,
+                          decorationThickness: 2,
+                        ),
                       ),
-                    )
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1204,22 +1205,28 @@ class MainGameViewState extends State<MainGameView> {
             height: ConstantUtils.CELL_SIZE_DEFAULT.toDouble(),
             child: Center(
               child: Card(
+                margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                elevation: 1,
+                shape: RoundedRectangleBorder(borderRadius: radiusSmall),
                 child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       child: Text(
-                          cardDisplayNameMap[currentEntity] ?? "",
-                          textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 15,
-                            fontWeight: noPlayersHaveThisCard(EntityType.Weapon, currentEntity) ? FontWeight.bold : FontWeight.normal,
-                            color: noPlayersHaveThisCard(EntityType.Weapon, currentEntity) ? Colors.red : null,
-                            decoration: anyPlayerHasThisCardOrCardIsPublicInfo(EntityType.Weapon, currentEntity) ? TextDecoration.lineThrough : null,
-                            decorationColor: primaryColorSettingState,
-                            decorationThickness: 3,
+                        cardDisplayNameMap[currentEntity] ?? "",
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: noPlayersHaveThisCard(EntityType.Weapon, currentEntity) ? FontWeight.w600 : FontWeight.w500,
+                          color: noPlayersHaveThisCard(EntityType.Weapon, currentEntity) ? Colors.red : ColorConstants.textDarkPrimary,
+                          decoration: anyPlayerHasThisCardOrCardIsPublicInfo(EntityType.Weapon, currentEntity) ? TextDecoration.lineThrough : null,
+                          decorationColor: primaryColorSettingState,
+                          decorationThickness: 2,
                         ),
                       ),
-                    )
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1245,22 +1252,28 @@ class MainGameViewState extends State<MainGameView> {
             height: ConstantUtils.CELL_SIZE_DEFAULT.toDouble(),
             child: Center(
               child: Card(
+                margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                elevation: 1,
+                shape: RoundedRectangleBorder(borderRadius: radiusSmall),
                 child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       child: Text(
                         cardDisplayNameMap[currentEntity] ?? "",
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: noPlayersHaveThisCard(EntityType.Room, currentEntity) ? FontWeight.bold : FontWeight.normal,
-                          color: noPlayersHaveThisCard(EntityType.Room, currentEntity) ? Colors.red : null,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: noPlayersHaveThisCard(EntityType.Room, currentEntity) ? FontWeight.w600 : FontWeight.w500,
+                          color: noPlayersHaveThisCard(EntityType.Room, currentEntity) ? Colors.red : ColorConstants.textDarkPrimary,
                           decoration: anyPlayerHasThisCardOrCardIsPublicInfo(EntityType.Room, currentEntity) ? TextDecoration.lineThrough : null,
                           decorationColor: primaryColorSettingState,
-                          decorationThickness: 3,
+                          decorationThickness: 2,
                         ),
                       ),
-                    )
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1331,30 +1344,231 @@ class MainGameViewState extends State<MainGameView> {
     }
   }
 
-  _generateEntityMarkings() {
+  double _leftWidth() =>
+      min(ScreenUtils.getScreenWidth(context), ScreenUtils.getMinimumScreenWidth()) / 4;
+
+  Widget _buildEntityTable() {
+    final leftW = _leftWidth();
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: leftW,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: _buildLeftColumn(),
+          ),
+        ),
+        _verticalDivider(),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: _buildRightColumn(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildLeftColumn() {
+    return [
+      _divider(),
+      _heading('Characters'),
+      _divider(),
+      ..._characterNameRows(),
+      _divider(),
+      _heading('Weapons'),
+      _divider(),
+      ..._weaponNameRows(),
+      _divider(),
+      _heading('Rooms'),
+      _divider(),
+      ..._roomNameRows(),
+      _divider(),
+    ];
+  }
+
+  List<Widget> _buildRightColumn() {
+    return [
+      _divider(),
+      _sectionHeaderSpacer(),
+      _divider(),
+      ..._characterMarkingRows(),
+      _divider(),
+      _sectionHeaderSpacer(),
+      _divider(),
+      ..._weaponMarkingRows(),
+      _divider(),
+      _sectionHeaderSpacer(),
+      _divider(),
+      ..._roomMarkingRows(),
+      _divider(),
+    ];
+  }
+
+  /// Spacer that matches _heading height so section headers align; right column has no title.
+  Widget _sectionHeaderSpacer() {
+    return _heading('\u00A0');
+  }
+
+  Widget _rowSeparator() => SizedBox(height: 1, child: _divider2_5());
+
+  Widget _leftNameCell(String entity, EntityType type) {
     return SizedBox(
-      width: max(
-          (gameDefinitionState.totalPlayers * ConstantUtils.CELL_SIZE_HORIZONTAL_DEFAULT).toDouble(),
-          ScreenUtils.getScreenWidth(context) - (min(ScreenUtils.getScreenWidth(context), ScreenUtils.getMinimumScreenWidth()) / 3)
-      ),
-      child: Column(
-        children: [
-          _divider(),
-          _playerNamesHeader(),
-          _divider(),
-          _generateCharactersListMarkings(),
-          _divider(),
-          _playerNamesHeader(),
-          _divider(),
-          _generateWeaponsListMarkings(),
-          _divider(),
-          _playerNamesHeader(),
-          _divider(),
-          _generateRoomsListMarkings(),
-          _divider(),
-        ],
+      height: ConstantUtils.CELL_SIZE_DEFAULT.toDouble(),
+      child: Center(
+        child: Card(
+          margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          elevation: 1,
+          shape: RoundedRectangleBorder(borderRadius: radiusSmall),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Text(
+                  cardDisplayNameMap[entity] ?? '',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    fontWeight: noPlayersHaveThisCard(type, entity) ? FontWeight.w600 : FontWeight.w500,
+                    color: noPlayersHaveThisCard(type, entity) ? Colors.red : ColorConstants.textDarkPrimary,
+                    decoration: anyPlayerHasThisCardOrCardIsPublicInfo(type, entity) ? TextDecoration.lineThrough : null,
+                    decorationColor: primaryColorSettingState,
+                    decorationThickness: 2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
+  }
+
+  List<Widget> _characterNameRows() => _nameRows(ConstantUtils.characterList, EntityType.Character);
+  List<Widget> _weaponNameRows() => _nameRows(ConstantUtils.weaponList, EntityType.Weapon);
+  List<Widget> _roomNameRows() => _nameRows(ConstantUtils.roomList, EntityType.Room);
+
+  List<Widget> _nameRows(List<String> entities, EntityType type) {
+    final out = <Widget>[];
+    for (var i = 0; i < entities.length; i++) {
+      if (i > 0) out.add(_rowSeparator());
+      out.add(_leftNameCell(entities[i], type));
+    }
+    return out;
+  }
+
+  List<Widget> _characterMarkingRows() => _markingRows(ConstantUtils.characterList, EntityType.Character);
+  List<Widget> _weaponMarkingRows() => _markingRows(ConstantUtils.weaponList, EntityType.Weapon);
+  List<Widget> _roomMarkingRows() => _markingRows(ConstantUtils.roomList, EntityType.Room);
+
+  List<Widget> _markingRows(List<String> entities, EntityType type) {
+    final out = <Widget>[];
+    for (var i = 0; i < entities.length; i++) {
+      if (i > 0) out.add(_rowSeparator());
+      out.add(_rightMarkingRow(entities[i], type));
+    }
+    return out;
+  }
+
+  Widget _rightMarkingRow(String entity, EntityType type) {
+    return SizedBox(
+      height: ConstantUtils.CELL_SIZE_DEFAULT.toDouble(),
+      child: Row(
+        children: _markingCellsFor(entity, type),
+      ),
+    );
+  }
+
+  List<Widget> _markingCellsFor(String entity, EntityType type) {
+    final players = playerNameMapEntries.map((e) => e.value).toList();
+    final list = <Widget>[];
+    for (var i = 0; i < players.length; i++) {
+      final player = players[i];
+      final color = Color(cellBackgroundColourState[entity]![player]!);
+      final key = type == EntityType.Character &&
+          i == 1 &&
+          entity == ConstantUtils.characterList[0]
+          ? cell1Key
+          : (type == EntityType.Character && i == 1 && entity == ConstantUtils.characterList[1]
+              ? cell2Key
+              : (type == EntityType.Character && i == 1 && entity == ConstantUtils.characterList[2]
+                  ? cell3Key
+                  : null));
+      list.add(Expanded(
+        flex: 3,
+        child: GestureDetector(
+          onLongPress: () => _showBackgroundColourSelectDialog(type, entity, player, color),
+          onDoubleTap: () {
+            setState(() => _addNextQuickMarker(type, entity, player));
+            _markDialogAsClosedAndSaveMarking(type, entity, player);
+          },
+          onTap: () => _onMarkingCellTap(type, entity, player),
+          child: Card(
+            key: key,
+            margin: EdgeInsets.zero,
+            elevation: 1,
+            shape: RoundedRectangleBorder(borderRadius: radiusSmall),
+            color: color,
+            child: ClipRRect(
+              borderRadius: radiusSmall,
+              child: _fillCellContents(type, entity, player),
+            ),
+          ),
+        ),
+      ));
+      list.add(_verticalDivider2());
+    }
+    return list;
+  }
+
+  void _onMarkingCellTap(EntityType type, String entity, String player) {
+    if (type == EntityType.Character) {
+      final markings = List<String>.from(charactersGameState[entity]![player]!);
+      if (player == gameDefinitionState.playerNames[0]! ||
+          (charactersGameState[entity]![gameDefinitionState.playerNames[0]!]!.contains(ConstantUtils.tick) ||
+              charactersGameState[entity]![gameDefinitionState.playerNames[0]!]!.contains(ConstantUtils.noOneHasThis))) {
+        _showSnackbarCannotModify();
+        return;
+      }
+      _showMarkerSelectDialog(EntityType.Character, entity, player, markings);
+    } else if (type == EntityType.Weapon) {
+      final markings = List<String>.from(weaponsGameState[entity]![player]!);
+      if (player == gameDefinitionState.playerNames[0]! ||
+          (weaponsGameState[entity]![gameDefinitionState.playerNames[0]!]!.contains(ConstantUtils.tick) ||
+              weaponsGameState[entity]![gameDefinitionState.playerNames[0]!]!.contains(ConstantUtils.noOneHasThis))) {
+        _showSnackbarCannotModify();
+        return;
+      }
+      _showMarkerSelectDialog(EntityType.Weapon, entity, player, markings);
+    } else {
+      final markings = List<String>.from(roomsGameState[entity]![player]!);
+      if (player == gameDefinitionState.playerNames[0]! ||
+          (roomsGameState[entity]![gameDefinitionState.playerNames[0]!]!.contains(ConstantUtils.tick) ||
+              roomsGameState[entity]![gameDefinitionState.playerNames[0]!]!.contains(ConstantUtils.noOneHasThis))) {
+        if (!isSnackbarBeingShown) _showSnackbarCannotModify();
+        return;
+      }
+      _showMarkerSelectDialog(EntityType.Room, entity, player, markings);
+    }
+  }
+
+  void _showSnackbarCannotModify() {
+    isSnackbarBeingShown = true;
+    SnackbarUtils.showSnackBarMedium(context, 'Cannot modify markings here as this is initial game info! Long press to change background colour if needed.');
+    if (debounce?.isActive ?? false) debounce?.cancel();
+    debounce = Timer(SnackbarUtils.mediumDuration, () {
+      isSnackbarBeingShown = false;
+    });
+  }
+
+  Widget _fillCellContents(EntityType type, String entity, String player) {
+    if (type == EntityType.Character) return _fillInCharacterCellContentsBasedOnState(entity, player);
+    if (type == EntityType.Weapon) return _fillInWeaponCellContentsBasedOnState(entity, player);
+    return _fillInRoomCellContentsBasedOnState(entity, player);
   }
 
   _showEditGameNameDialog() {
@@ -1376,7 +1590,7 @@ class MainGameViewState extends State<MainGameView> {
     showDialog(context: context, builder: (context) {
       return Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15.0),
+            borderRadius: radiusLarge,
           ),
           child: SizedBox(
             height: ScreenUtils.getScreenHeight(context) / 3,
@@ -1445,7 +1659,7 @@ class MainGameViewState extends State<MainGameView> {
     showDialog(context: context, builder: (context) {
       return Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15.0),
+            borderRadius: radiusLarge,
           ),
           child: SizedBox(
             height: ScreenUtils.getScreenHeight(context) / 2.5,
@@ -1713,8 +1927,14 @@ class MainGameViewState extends State<MainGameView> {
                         }
                       },
                       child: Card(
+                        margin: EdgeInsets.zero,
+                        elevation: 1,
+                        shape: RoundedRectangleBorder(borderRadius: radiusSmall),
                         color: Color(cellBackgroundColourState[currentEntity]![currentPlayerName]!),
-                        child: _fillInRoomCellContentsBasedOnState(currentEntity, currentPlayerName),
+                        child: ClipRRect(
+                          borderRadius: radiusSmall,
+                          child: _fillInRoomCellContentsBasedOnState(currentEntity, currentPlayerName),
+                        ),
                       ),
                     ),
                   ),
@@ -1729,153 +1949,122 @@ class MainGameViewState extends State<MainGameView> {
 
   _playerNamesHeaderPinned() {
     final maxCardsPerPlayer =
-    ((ConstantUtils.MAX_GAME_CARDS - ConstantUtils.MAX_CARD_UNKNOWN_BY_ALL) / widget.gameDefinition.totalPlayers).floor();
-    return Row(
-      children: [
-        SizedBox(
-          width: (min(ScreenUtils.getScreenWidth(context), ScreenUtils.getMinimumScreenWidth()) / 4) ,
-          height: 50,
-          child: Container(
-            color: Colors.grey.shade200,
-            child: const Center(
+        ((ConstantUtils.MAX_GAME_CARDS - ConstantUtils.MAX_CARD_UNKNOWN_BY_ALL) / widget.gameDefinition.totalPlayers).floor();
+    final w = min(ScreenUtils.getScreenWidth(context), ScreenUtils.getMinimumScreenWidth());
+    return SizedBox(
+      height: 50,
+      child: Row(
+        children: [
+          SizedBox(
+            width: w / 4,
+            child: Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5F4F9),
+                border: Border(
+                  right: BorderSide(color: primaryColorSettingState.withOpacity(0.25), width: 1),
+                ),
+              ),
               child: Text(
-                "Names",
-                style: TextStyle(
+                'Names',
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
-                  fontWeight: FontWeight.bold
+                  fontWeight: FontWeight.w600,
+                  color: ColorConstants.textDarkPrimary,
                 ),
               ),
             ),
           ),
-        ),
-        SizedBox(
-          child: _verticalDivider(),
-        ),
-        Expanded(
-          child: SizedBox(
-            height: 50,
-            child: Column(
-              children: [
-                Row(
-                  children: playerNameMapEntries.map((currentPlayerNameMap) {
-
-                    final knownWeapons = weaponsGameState.entries.where((entry) {
-                      return entry.value[currentPlayerNameMap.value]!.contains(ConstantUtils.tick);
-                    });
-                    final knownRooms = roomsGameState.entries.where((entry) {
-                      return entry.value[currentPlayerNameMap.value]!.contains(ConstantUtils.tick);
-                    });
-                    final knownCharacters = charactersGameState.entries.where((entry) {
-                      return entry.value[currentPlayerNameMap.value]!.contains(ConstantUtils.tick);
-                    });
-                    final knownCards = knownCharacters.length + knownRooms.length + knownWeapons.length;
-
-                    return [
-                      Expanded(
-                        flex:  3,
-                        child: InkWell(
-                          key: currentPlayerNameMap.key == 0 ? playerNameTextKey : null,
-                          onTap: () {
-                            _showEditPlayerNameDialog(currentPlayerNameMap.value);
-                          },
-                          child: Column(
-                            children: [
-                              Container(
-                                  color: Colors.grey.shade200,
-                                  width: double.infinity,
-                                  child: WidgetUtils.spacer(2.5)
-                              ),
-                              Container(
-                                color: Colors.grey.shade200,
-                                child: Center(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      currentPlayerNameMap.value.split(ConstantUtils.UNIQUE_NAME_DELIMITER).firstOrNull ?? "",
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                color: Colors.grey.shade200,
-                                width: double.infinity,
-                                child: WidgetUtils.spacer(2)
-                              ),
-                              Container(
-                                color: Colors.grey.shade200,
-                                height: 17.5,
-                                child: Align(
-                                  alignment: Alignment.bottomRight,
-                                  child: Visibility(
-                                    visible: !isScreenHidden,
-                                    child: CircleAvatar(
-                                      backgroundColor: knownCards == 0 ? Colors.red : (knownCards == maxCardsPerPlayer ? Colors.teal : Colors.orange) ,
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Center(
-                                          child: Text(
-                                            "${knownCards}/${maxCardsPerPlayer}",
-                                            style: const TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 9,
-                                              color: Colors.white
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                  color: Colors.grey.shade200,
-                                  width: double.infinity,
-                                  child: WidgetUtils.spacer(2)
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      _verticalDivider2(),
-                    ];
-                  }).expand((element) => element).toList(),
-                ),
-              ],
+          _verticalDivider(),
+          Expanded(
+            child: Row(
+              children: playerNameMapEntries.map((currentPlayerNameMap) {
+                final knownWeapons = weaponsGameState.entries.where((e) => e.value[currentPlayerNameMap.value]!.contains(ConstantUtils.tick));
+                final knownRooms = roomsGameState.entries.where((e) => e.value[currentPlayerNameMap.value]!.contains(ConstantUtils.tick));
+                final knownCharacters = charactersGameState.entries.where((e) => e.value[currentPlayerNameMap.value]!.contains(ConstantUtils.tick));
+                final knownCards = knownCharacters.length + knownRooms.length + knownWeapons.length;
+                return [
+                  Expanded(
+                    flex: 3,
+                    child: _playerHeaderCell(
+                      key: currentPlayerNameMap.key == 0 ? playerNameTextKey : null,
+                      displayName: currentPlayerNameMap.value.split(ConstantUtils.UNIQUE_NAME_DELIMITER).firstOrNull ?? '',
+                      fullName: currentPlayerNameMap.value,
+                      knownCards: knownCards,
+                      maxCardsPerPlayer: maxCardsPerPlayer,
+                    ),
+                  ),
+                  _verticalDivider2(),
+                ];
+              }).expand((e) => e).toList(),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  _playerNamesHeader() {
-    return SizedBox(
-      height: 20,
-      child: Row(
-        children: playerNameMapEntries.map((e) => e.value).map((currentPlayerName) {
-          return [
-            Expanded(
-              flex: 3,
-              child: Container(
-                color: Colors.grey.shade200,
-                // child: Center(
-                //   child: Text(
-                //     currentPlayerName.split(ConstantUtils.UNIQUE_NAME_DELIMITER).firstOrNull ?? "",
-                //     style: const TextStyle(
-                //         fontWeight: FontWeight.bold,
-                //       fontSize: 12
-                //     ),
-                //   ),
-                // ),
+  Widget _playerHeaderCell({
+    Key? key,
+    required String displayName,
+    required String fullName,
+    required int knownCards,
+    required int maxCardsPerPlayer,
+  }) {
+    return InkWell(
+      key: key,
+      onTap: () => _showEditPlayerNameDialog(fullName),
+      child: Container(
+        height: 50,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF5F4F9),
+          border: Border(
+            right: BorderSide(color: primaryColorSettingState.withOpacity(0.15), width: 1),
+          ),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                displayName,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                  color: ColorConstants.textDarkPrimary,
+                ),
               ),
-            ),
-            _verticalDivider2()
-          ];
-        }).expand((element) => element).toList(),
+              if (!isScreenHidden) ...[
+                const SizedBox(height: 2),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: knownCards == 0
+                        ? Colors.red
+                        : (knownCards == maxCardsPerPlayer ? Colors.teal : Colors.orange),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '$knownCards/$maxCardsPerPlayer',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 10,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1924,8 +2113,14 @@ class MainGameViewState extends State<MainGameView> {
                         }
                       },
                       child: Card(
+                        margin: EdgeInsets.zero,
+                        elevation: 1,
+                        shape: RoundedRectangleBorder(borderRadius: radiusSmall),
                         color: Color(cellBackgroundColourState[currentEntity]![currentPlayerName]!),
-                        child: _fillInWeaponCellContentsBasedOnState(currentEntity, currentPlayerName),
+                        child: ClipRRect(
+                          borderRadius: radiusSmall,
+                          child: _fillInWeaponCellContentsBasedOnState(currentEntity, currentPlayerName),
+                        ),
                       ),
                     ),
                   ),
@@ -1988,8 +2183,14 @@ class MainGameViewState extends State<MainGameView> {
                             key: index == 1 && currentCharacter == ConstantUtils.characterList[0] ? cell1Key :
                                 (index == 1 && currentCharacter == ConstantUtils.characterList[1] ? cell2Key :
                                 (index == 1 && currentCharacter == ConstantUtils.characterList[2] ? cell3Key : null)),
+                            margin: EdgeInsets.zero,
+                            elevation: 1,
+                            shape: RoundedRectangleBorder(borderRadius: radiusSmall),
                             color: Color(cellBackgroundColourState[currentCharacter]![currentPlayerName]!),
-                            child: _fillInCharacterCellContentsBasedOnState(currentCharacter, currentPlayerName),
+                            child: ClipRRect(
+                              borderRadius: radiusSmall,
+                              child: _fillInCharacterCellContentsBasedOnState(currentCharacter, currentPlayerName),
+                            ),
                           ),
                         ),
                       ),
@@ -2168,10 +2369,8 @@ class MainGameViewState extends State<MainGameView> {
   Widget _verticalDivider2() {
     return VerticalDivider(
       width: 2,
-      thickness: 2.5,
-      // indent: 20,
-      // endIndent: 0,
-      color: primaryColorSettingState,
+      thickness: 1.5,
+      color: primaryColorSettingState.withOpacity(0.35),
     );
   }
 
@@ -2204,13 +2403,16 @@ class MainGameViewState extends State<MainGameView> {
   }
 
   _heading(String text) {
-    return Center(
-      child: Text(
-        text,
-        style: TextStyle(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Center(
+        child: Text(
+          text,
+          style: GoogleFonts.plusJakartaSans(
             color: primaryColorSettingState,
-            fontWeight: FontWeight.bold,
-            fontSize: 16
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
         ),
       ),
     );
@@ -2889,8 +3091,8 @@ class MainGameViewState extends State<MainGameView> {
     showDialog(context: context, builder: (context) {
       return Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15.0),
-        ),
+        borderRadius: radiusLarge,
+      ),
         child: Scaffold(
           appBar: AppBar(
             automaticallyImplyLeading: false,
@@ -3037,13 +3239,13 @@ class MainGameViewState extends State<MainGameView> {
     showDialog<bool>(context: context, builder: (context) {
       return Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15.0),
-        ),
+        borderRadius: radiusLarge,
+      ),
         child: StatefulBuilder(
           builder: (context, setState) {
             return Card(
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15.0),
+                  borderRadius: radiusLarge,
                   side: BorderSide(
                       color: primaryColorSettingState,
                       width: 1
@@ -3115,8 +3317,8 @@ class MainGameViewState extends State<MainGameView> {
     showDialog(context: context, builder: (context) {
       return Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15.0),
-        ),
+        borderRadius: radiusLarge,
+      ),
         child:  SizedBox(
           height: ScreenUtils.getScreenHeight(context) / 2,
           child: Scaffold(
@@ -3268,7 +3470,7 @@ class MainGameViewState extends State<MainGameView> {
       showDialog<bool>(context: context, builder: (context) {
         return Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15.0),
+            borderRadius: radiusLarge,
           ),
           child:  SizedBox(
             height: ScreenUtils.getScreenHeight(context) / 2,

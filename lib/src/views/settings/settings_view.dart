@@ -1,102 +1,114 @@
 import 'package:cluein_app/src/infrastructure/repo/sembast_repository.dart';
 import 'package:cluein_app/src/models/settings/game_settings.dart';
 import 'package:cluein_app/src/utils/constant_utils.dart';
+import 'package:cluein_app/src/utils/route_utils.dart';
 import 'package:cluein_app/src/utils/screen_utils.dart';
 import 'package:cluein_app/src/utils/widget_utils.dart';
 import 'package:cluein_app/src/views/settings/bloc/settings_bloc.dart';
 import 'package:cluein_app/src/views/settings/bloc/settings_event.dart';
 import 'package:cluein_app/src/views/settings/bloc/settings_state.dart';
+import 'package:cluein_app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class SettingsView extends StatefulWidget {
-  static const String routeName = "settings";
+  static const String routeName = 'settings';
 
   final GameSettings gameSettings;
 
-  const SettingsView({super.key,
-    required this.gameSettings,
-  });
+  const SettingsView({super.key, required this.gameSettings});
 
-  static Route<GameSettings> route(GameSettings gameSettings) => MaterialPageRoute(
-    settings: const RouteSettings(
-        name: routeName
-    ),
-    builder: (_) => MultiBlocProvider(
-      providers: [
-        BlocProvider<SettingsBloc>(
-            create: (context) => SettingsBloc(
-              sembast: RepositoryProvider.of<SembastRepository>(context),
-            )),
-      ],
-      child: SettingsView(gameSettings: gameSettings),
-    ),
-  );
+  static Route<GameSettings> route(GameSettings gameSettings) =>
+      RouteUtils.slideFromRight<GameSettings>(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<SettingsBloc>(
+              create: (context) => SettingsBloc(
+                sembast: SembastRepository(),
+              ),
+            ),
+          ],
+          child: SettingsView(gameSettings: gameSettings),
+        ),
+      );
 
   @override
-  State<StatefulWidget> createState() {
-    return SettingsViewState();
-  }
+  State<SettingsView> createState() => SettingsViewState();
 }
 
 class SettingsViewState extends State<SettingsView> {
-
   late SettingsBloc settingsGameBloc;
-
 
   int primaryAppColorSettingsValue = ConstantUtils.primaryAppColor.value;
   bool selectMultipleMarkingsAtOnceSettingsValue = false;
   ClueVersion clueVersionSettingsValue = ConstantUtils.defaultClueVersion;
-
   Color lastSelectedColorValue = ConstantUtils.primaryAppColor;
 
   @override
   void initState() {
     super.initState();
-
-    settingsGameBloc = BlocProvider.of<SettingsBloc>(context);
+    settingsGameBloc = context.read<SettingsBloc>();
     settingsGameBloc.add(const FetchSettings());
   }
+
+  Color get _primaryColor => Color(primaryAppColorSettingsValue);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F7FC),
       appBar: AppBar(
-        title: Text("Settings", style: TextStyle(color: Color(primaryAppColorSettingsValue)),),
-        iconTheme: IconThemeData(
-          color: Color(primaryAppColorSettingsValue),
+        title: Text(
+          'Settings',
+          style: GoogleFonts.plusJakartaSans(
+            color: _primaryColor,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
         ),
+        iconTheme: IconThemeData(color: _primaryColor, size: 24),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
-      body: WillPopScope(
-        onWillPop: () {
+      body: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) {
+          if (didPop) return;
           Navigator.pop(
             context,
             GameSettings(
-                primaryColorSetting: Color(primaryAppColorSettingsValue),
-                selectMultipleMarkingsAtOnceSetting: selectMultipleMarkingsAtOnceSettingsValue,
-                hasMandatoryTutorialBeenShown: widget.gameSettings.hasMandatoryTutorialBeenShown,
-                clueVersionSetting: clueVersionSettingsValue,
-            )
+              primaryColorSetting: _primaryColor,
+              selectMultipleMarkingsAtOnceSetting:
+                  selectMultipleMarkingsAtOnceSettingsValue,
+              hasMandatoryTutorialBeenShown:
+                  widget.gameSettings.hasMandatoryTutorialBeenShown,
+              clueVersionSetting: clueVersionSettingsValue,
+            ),
           );
-          return Future.value(false);
         },
         child: BlocListener<SettingsBloc, SettingsState>(
           listener: (context, state) {
             if (state is SettingsFetched) {
               primaryAppColorSettingsValue = state.primaryColor;
               clueVersionSettingsValue = state.clueVersion;
-              selectMultipleMarkingsAtOnceSettingsValue = state.selectMultipleMarkingsAtOnce;
+              selectMultipleMarkingsAtOnceSettingsValue =
+                  state.selectMultipleMarkingsAtOnce;
             }
           },
-          child: BlocBuilder<SettingsBloc, SettingsState> (
+          child: BlocBuilder<SettingsBloc, SettingsState>(
             builder: (context, state) {
               if (state is SettingsFetched) {
-                return _showSettingsList(state);
+                return AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: _settingsList(state),
+                );
               }
-              else {
-                return WidgetUtils.progressIndicator(Color(primaryAppColorSettingsValue));
-              }
+              return KeyedSubtree(
+                key: const ValueKey('settings-loading'),
+                child: WidgetUtils.progressIndicator(_primaryColor),
+              );
             },
           ),
         ),
@@ -104,199 +116,286 @@ class SettingsViewState extends State<SettingsView> {
     );
   }
 
-  _showSettingsList(SettingsFetched state) {
+  Widget _settingsList(SettingsFetched state) {
     return ListView(
-      shrinkWrap: true,
+      key: const ValueKey('settings-list'),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 10, bottom: 10),
-          child: ListTile(
-            onTap: () {
-              _showColorPickerDialog();
-            },
-            title: const Text(
-                "Primary color",
-            ),
-            trailing: SizedBox(
-              height: 30,
-              child: CircleAvatar(
-                backgroundColor: Color(primaryAppColorSettingsValue),
+        _settingsCard(
+          child: Column(
+            children: [
+              _settingsTile(
+                title: 'Primary color',
+                onTap: _showColorPickerDialog,
+                trailing: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: _primaryColor,
+                    borderRadius: radiusSmall,
+                    border: Border.all(
+                      color: ColorConstants.border,
+                      width: 1,
+                    ),
+                  ),
+                ),
               ),
-            ),
+              _divider(),
+              _settingsTile(
+                title: 'Select multiple markings at once',
+                subtitle:
+                    'If enabled, the dialog will not be dismissed after tapping on the first marking',
+                onTap: () {
+                  setState(() {
+                    selectMultipleMarkingsAtOnceSettingsValue =
+                        !selectMultipleMarkingsAtOnceSettingsValue;
+                  });
+                  _updateBlocState();
+                },
+                trailing: Checkbox(
+                  value: selectMultipleMarkingsAtOnceSettingsValue,
+                  onChanged: (v) {
+                    setState(() {
+                      selectMultipleMarkingsAtOnceSettingsValue = v ?? false;
+                    });
+                    _updateBlocState();
+                  },
+                  fillColor: MaterialStateProperty.resolveWith<Color>((s) {
+                    if (s.contains(MaterialState.disabled)) {
+                      return _primaryColor.withOpacity(0.32);
+                    }
+                    return _primaryColor;
+                  }),
+                  checkColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              _divider(),
+              _settingsTile(
+                title: 'Clue version',
+                onTap: _showClueVersionSelectDialog,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        ConstantUtils
+                            .clueVersionSettingDisplayNameMap[
+                                clueVersionSettingsValue]!,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: _primaryColor,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: ColorConstants.textDarkSecondary,
+                      size: 20,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: 10, bottom: 10),
-          child: ListTile(
-            onTap: () {
-              // Open dialog settings colour
-              setState(() {
-                selectMultipleMarkingsAtOnceSettingsValue = !selectMultipleMarkingsAtOnceSettingsValue;
-              });
-              _updateBlocState();
-            },
-            title: const Text(
-              "Select multiple markings at once",
-            ),
-            subtitle: const Text(
-            "If enabled, the dialog will not be dismissed after tapping on the first marking",
-            ),
-            trailing: Checkbox(
-              fillColor: MaterialStateProperty.resolveWith<Color>((Set<MaterialState> states) {
-                final c = Color(primaryAppColorSettingsValue);
-                if (states.contains(MaterialState.disabled)) {
-                  return c.withOpacity(.32);
-                }
-                return c;
-              }),
-              onChanged: (value) {
-                setState(() {
-                  selectMultipleMarkingsAtOnceSettingsValue = value ?? false;
-                });
-                _updateBlocState();
-              },
-              value: selectMultipleMarkingsAtOnceSettingsValue,
-            ),
-          ),
-        ),
-        ListTile(
-          onTap: _showClueVersionSelectDialog,
-          title: const Text(
-            "Clue version"
-          ),
-          trailing: Text(
-            ConstantUtils.clueVersionSettingDisplayNameMap[clueVersionSettingsValue]!,
-            style: TextStyle(
-              color: Color(primaryAppColorSettingsValue),
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        )
       ],
     );
   }
 
-  _showClueVersionSelectDialog() {
-    showDialog(
-        context: context,
-        builder: (context) {
-          return StatefulBuilder(builder: (context, setState2) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15.0),
+  Widget _settingsCard({required Widget child}) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: radius,
+        border: Border.all(color: const Color(0xFFEEEEF0)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
+
+  Widget _settingsTile({
+    required String title,
+    String? subtitle,
+    required VoidCallback onTap,
+    required Widget trailing,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: ColorConstants.textDarkPrimary,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: ColorConstants.textDarkSecondary,
+                      ),
+                    ),
+                  ],
+                ],
               ),
+            ),
+            const SizedBox(width: 12),
+            trailing,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _divider() {
+    return Divider(
+      height: 1,
+      thickness: 1,
+      indent: 20,
+      endIndent: 20,
+      color: const Color(0xFFEEEEF0),
+    );
+  }
+
+  void _showClueVersionSelectDialog() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState2) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: radiusLarge),
               title: Text(
-                "Select version",
-                style: TextStyle(
-                    color: Color(primaryAppColorSettingsValue)
+                'Select version',
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.w700,
+                  color: _primaryColor,
                 ),
               ),
               content: SizedBox(
-                width: ScreenUtils.getScreenWidth(context) / 2,
+                width: ScreenUtils.getScreenWidth(context) * 0.7,
                 child: ListView.builder(
                   shrinkWrap: true,
                   itemCount: ConstantUtils.clueVersionOptions.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    final version = ConstantUtils.clueVersionOptions[index];
+                  itemBuilder: (context, index) {
+                    final v = ConstantUtils.clueVersionOptions[index];
+                    final selected =
+                        clueVersionSettingsValue.name == v.name;
                     return ListTile(
-                      title: Text(ConstantUtils.clueVersionSettingDisplayNameMap[version]!,
-                          style: const TextStyle(fontWeight: FontWeight.w500)),
-                      leading: Transform.scale(
-                        scale: 1.25,
-                        child: Checkbox(
-                          checkColor: Colors.white,
-                          fillColor: MaterialStateProperty.resolveWith<Color>((Set<MaterialState> states) {
-                            final c = Color(primaryAppColorSettingsValue);
-                            if (states.contains(MaterialState.disabled)) {
-                              return c.withOpacity(.32);
-                            }
-                            return c;
-                          }),
-                          value: clueVersionSettingsValue.name == version.name,
-                          shape: const CircleBorder(),
-                          onChanged: (bool? value) {
-                            if (value ?? false) {
-                              setState(() {
-                                clueVersionSettingsValue = version;
-                              });
-                              setState2(() {
-                                clueVersionSettingsValue = version;
-                              });
-                              _updateBlocState();
-                            }
-                          },
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      leading: Checkbox(
+                        value: selected,
+                        onChanged: (val) {
+                          if (val == true) {
+                            setState(() => clueVersionSettingsValue = v);
+                            setState2(() {});
+                            _updateBlocState();
+                          }
+                        },
+                        fillColor: MaterialStateProperty.resolveWith<Color>(
+                            (s) => _primaryColor),
+                        checkColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      title: Text(
+                        ConstantUtils.clueVersionSettingDisplayNameMap[v]!,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 15,
                         ),
                       ),
                       onTap: () {
-                        setState(() {
-                          clueVersionSettingsValue = version;
-                        });
-                        setState2(() {
-                          clueVersionSettingsValue = version;
-                        });
+                        setState(() => clueVersionSettingsValue = v);
+                        setState2(() {});
                         _updateBlocState();
                       },
                     );
                   },
                 ),
               ),
-              actions: <Widget>[
-                ElevatedButton(
-                  style: ButtonStyle(
-                    backgroundColor: MaterialStateProperty.all<Color>(Color(primaryAppColorSettingsValue)),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    'Done',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                      color: _primaryColor,
+                    ),
                   ),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: const Text("Go back"),
                 ),
               ],
             );
-          });
-        }
+          },
+        );
+      },
     );
   }
 
-  _showColorPickerDialog() {
+  void _showColorPickerDialog() {
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15.0),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: radiusLarge),
           title: Text(
-              'Select color',
-            style: TextStyle(
-              color: Color(primaryAppColorSettingsValue)
+            'Select color',
+            style: GoogleFonts.plusJakartaSans(
+              fontWeight: FontWeight.w700,
+              color: _primaryColor,
             ),
           ),
           content: SingleChildScrollView(
             child: ColorPicker(
-              pickerColor: Color(primaryAppColorSettingsValue),
-              onColorChanged: (color) {
-                lastSelectedColorValue = color;
-              },
+              pickerColor: _primaryColor,
+              onColorChanged: (c) => lastSelectedColorValue = c,
             ),
           ),
-          actions: <Widget>[
-            ElevatedButton(
-              style: ButtonStyle(
-                backgroundColor: MaterialStateProperty.all<Color>(Color(primaryAppColorSettingsValue)),
-              ),
+          actions: [
+            TextButton(
               onPressed: () {
                 setState(() {
-                  primaryAppColorSettingsValue = ConstantUtils.primaryAppColor.value;
+                  primaryAppColorSettingsValue =
+                      ConstantUtils.primaryAppColor.value;
                 });
                 _updateBlocState();
                 Navigator.of(context).pop();
               },
-              child: const Text("Reset to default"),
+              child: Text(
+                'Reset to default',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: _primaryColor,
+                ),
+              ),
             ),
             ElevatedButton(
-              style: ButtonStyle(
-                backgroundColor: MaterialStateProperty.all<Color>(Color(primaryAppColorSettingsValue)),
-              ),
               onPressed: () {
                 setState(() {
                   primaryAppColorSettingsValue = lastSelectedColorValue.value;
@@ -304,21 +403,25 @@ class SettingsViewState extends State<SettingsView> {
                 _updateBlocState();
                 Navigator.of(context).pop();
               },
-              child: const Text("Save"),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _primaryColor,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Save'),
             ),
           ],
         );
-      }
+      },
     );
   }
 
-  _updateBlocState() {
+  void _updateBlocState() {
     settingsGameBloc.add(
-        SettingsUpdated(
-            primaryColor: primaryAppColorSettingsValue,
-            selectMultipleMarkingsAtOnce: selectMultipleMarkingsAtOnceSettingsValue,
-            selectedClueVersion: clueVersionSettingsValue,
-        )
+      SettingsUpdated(
+        primaryColor: primaryAppColorSettingsValue,
+        selectMultipleMarkingsAtOnce: selectMultipleMarkingsAtOnceSettingsValue,
+        selectedClueVersion: clueVersionSettingsValue,
+      ),
     );
   }
 }
